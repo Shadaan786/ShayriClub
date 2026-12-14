@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   UserCog,
   Bell,
@@ -16,6 +16,7 @@ import {
   Menu,
 } from "lucide-react";
 import { Navigate, useNavigate } from "react-router-dom";
+import axiosInstance from "@/Apis/axiosInstance";
 
 /**
  * Blocked Users - Admin Console
@@ -221,11 +222,11 @@ function BlockedUserRow({ user, onUnblock }) {
     <div className="flex items-center justify-between p-[16px] md:p-[24px] bg-[#121212] border border-[#262626] hover:bg-[#1e1e1e] transition-colors duration-200 group">
       <div className="flex items-center gap-[24px]">
         <div className="w-12 h-12 border border-[#404040] bg-[#121212] shrink-0 overflow-hidden relative flex items-center justify-center">
-          {user.avatarUrl ? (
+          {user.profilePic ? (
             <img
               className="w-full h-full object-cover grayscale opacity-70 group-hover:opacity-100 transition-opacity"
-              src={user.avatarUrl}
-              alt={user.alt}
+              src={user.profilePic}
+              alt="profile pic"
             />
           ) : (
             <span className="material-symbols-outlined text-[#c4c7c7] text-[24px]">
@@ -237,19 +238,19 @@ function BlockedUserRow({ user, onUnblock }) {
 
         <div>
           <h3 className="font-['Geist'] text-[18px] leading-[1.4] font-semibold text-[#e5e2e1] flex items-center gap-[8px]">
-            {user.username}
+            {user.name}
             <span className="font-['Geist'] text-[12px] leading-none tracking-[0.08em] font-semibold bg-[#2b2a2a] text-[#c4c7c7] px-[8px] py-[4px] uppercase">
               Blocked
             </span>
           </h3>
           <p className="font-['Inter'] text-[12px] leading-[1.5] text-[#c4c7c7] mt-[4px]">
-            Blocked on {user.blockedOn}
+            Blocked on {user.createdAt}
           </p>
         </div>
       </div>
 
       <button
-        onClick={() => onUnblock(user.id)}
+        onClick={() => onUnblock(user._id)}
         className="font-['Geist'] text-[12px] leading-none tracking-[0.08em] font-semibold px-[16px] py-[8px] border border-[#404040] text-[#e5e2e1] hover:bg-[#2a2a2a] hover:border-[#e5e2e1] transition-all uppercase"
       >
         Unblock
@@ -259,16 +260,40 @@ function BlockedUserRow({ user, onUnblock }) {
 }
 
 export default function BlockedUsersPage() {
-  const [blockedUsers, setBlockedUsers] = useState(INITIAL_BLOCKED_USERS);
+  const [blockedUsers, setBlockedUsers] = useState([]);
   const [query, setQuery] = useState("");
     const [activeSection, setActiveSection] = useState("account");
 
+    const getReportedUsers=()=>{
+      axiosInstance.get('/api/reportedusers',{
+        withCredentials: true
+      }).then((response)=>{
+        setBlockedUsers(response.data.content);
+      }).catch((error)=>{
+        console.error("Error while fetching blocked users", error);
+      })
+    }
+
+    useEffect(()=>{
+      getReportedUsers();
+    },[])
+
   const handleUnblock = (id) => {
-    setBlockedUsers((prev) => prev.filter((u) => u.id !== id));
+    axiosInstance.post('/api/unblockuser',{
+      blockedUserId: id
+    },{withCredentials: true})
+    .then((response)=>{
+      if(response.data.success){
+         setBlockedUsers((prev) => prev.filter((u) => u.reportedUser._id !== id));
+      }
+    }).catch((error)=>{
+      console.error("Error while sending unblock user request", error);
+    })
+   
   };
 
   const filteredUsers = blockedUsers.filter((u) =>
-    u.username.toLowerCase().includes(query.toLowerCase())
+    u.reportedUser.name.toLowerCase().includes(query.toLowerCase())
   );
 
   return (
@@ -316,10 +341,10 @@ export default function BlockedUsersPage() {
 
             {/* Data List */}
             <section className="space-y-[8px]">
-              {filteredUsers.map((user) => (
+              {blockedUsers.map((user) => (
                 <BlockedUserRow
-                  key={user.id}
-                  user={user}
+                  key={user.reportedUser._id}
+                  user={user.reportedUser}
                   onUnblock={handleUnblock}
                 />
               ))}
@@ -331,7 +356,7 @@ export default function BlockedUsersPage() {
             </section>
 
             {/* Informational Note */}
-            <div className="flex items-start gap-[8px] p-[16px] bg-[#0e0e0e] border-l-2 border-[#444748]">
+            {/* <div className="flex items-start gap-[8px] p-[16px] bg-[#0e0e0e] border-l-2 border-[#444748]">
               <span className="material-symbols-outlined text-[#444748] text-[20px] mt-[4px]">
                 info
               </span>
@@ -340,7 +365,7 @@ export default function BlockedUsersPage() {
                 interact with your public profile and send direct messages.
                 It may take up to 5 minutes for caching to update globally.
               </p>
-            </div>
+            </div> */}
           </div>
         </div>
       </main>

@@ -15,6 +15,12 @@ export const ModalContextprovider = ({children})=>{
     const [isPostMenuOpen, setIsPostMenuOpen] = useState(false);
     const [postMenuPosition, setPostMenuPosition] = useState({ top: 0, right: 0 });
     const [menuPostId, setMenuPostId] = useState("");
+    const [postCommentMenuPosition, setPostCommentMenuPosition] = useState({ top: 0, right: 0});
+    const [isSelfPostCommentMenuOpen, setIsSelfPostCommentMenuOpen] = useState(false);
+    const [isPostCommentMenuOpen, setIsPostCommentMenuOpen] = useState(false);
+    const [commentUserId, setCommentUserId] = useState("");
+    const [postCommentId, setPostCommentId] = useState("");
+    const [commentText, setCommentText] = useState("");
 
     return(
     <ModalContext.Provider value = {{
@@ -40,7 +46,20 @@ export const ModalContextprovider = ({children})=>{
         postMenuPosition, 
         setPostMenuPosition, 
         isPostMenuOpen, 
-        setIsPostMenuOpen}}>
+        setIsPostMenuOpen,
+        postCommentMenuPosition,
+        setPostCommentMenuPosition,
+        isSelfPostCommentMenuOpen,
+        setIsSelfPostCommentMenuOpen,
+        commentUserId,
+        setCommentUserId,
+        isPostCommentMenuOpen,
+        setIsPostCommentMenuOpen,
+        postCommentId,
+        setPostCommentId,
+        commentText,
+        setCommentText
+        }}>
         {children}
     </ModalContext.Provider>
 )

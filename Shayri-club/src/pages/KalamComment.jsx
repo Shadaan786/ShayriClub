@@ -16,13 +16,13 @@
 //     const kalamId = SearchParams.get("kalamId")
 
 //     console.log(kalamId)
-    
+
 
 
 
 
 //     const Handle=()=>{
-       
+
 // axiosInstance
 // .get(`/api/kalam/comment?kalamId=${kalamId}`,{withCredentials: true})
 
@@ -33,7 +33,7 @@
 //     setTotalComments((response.data.userKalam[0].comments))
 //     console.log(totalComments)
 
-    
+
 
 // })
 
@@ -47,7 +47,7 @@
 
 //     axiosInstance
 //     .post(`/api/kalam/comm?kalamId=${kalamId}`,
-        
+
 //         {
 //           comment: commentValue,
 //           mUid: memberId
@@ -61,7 +61,7 @@
 //     )
 
 
-    
+
 
 
 // }
@@ -85,8 +85,8 @@
 //      type="text"
 //       className="mb-0 mt-auto text-black" 
 //       onChange={(e)=> setCommentValue(e.target.value)}
-      
-      
+
+
 //       />
 //       <button onClick={handleComment}>
 //                     send
@@ -220,6 +220,9 @@
 import { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../Apis/axiosInstance";
 import { useSearchParams } from "react-router-dom";
+import { DotIcon, Menu } from "lucide-react";
+import { ModalContext } from "./Contexts/ModalContext";
+import { useContext } from "react";
 
 /**
  * KalamComment — comment thread for a post or a kalam.
@@ -501,6 +504,15 @@ export const KalamComment = ({ commentType, kalamId, postId }) => {
   const [isPosting, setIsPosting] = useState(false);
   const [error, setError] = useState(null);
   const [SearchParams] = useSearchParams();
+  const { postCommentMenuPosition, setPostCommentMenuPosition, commentUserId, setCommentUserId, setIsPostCommentMenuOpen,setPostCommentId, commentText, setCommentText } = useContext(ModalContext);
+
+  const MoreIcon = (props) => (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" {...props}>
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
+    </svg>
+  );
 
   const fetchComments = useCallback(() => {
     setIsLoading(true);
@@ -590,19 +602,36 @@ export const KalamComment = ({ commentType, kalamId, postId }) => {
             const isOwn = c.commentBy === memberId;
             const posted = timeAgo(c.createdAt);
             return (
-              <div key={c._id ?? `${c.commentBy}-${c.comment}`} className="cs-kc-comment">
+              <div key={c._id ?? `${c.commentBy}-${c.comment}`} className="cs-kc-comment flex">
                 <div className={`cs-kc-avatar${isOwn ? " own" : ""}`}>
-                  {isOwn ? "Me" : c.commentBy?.slice(-2).toUpperCase()}
+                  {/* {isOwn ? "Me" : c.commentBy.name?.toUpperCase()} */}
+                  <img className="h-full w-full rounded-full" src={c.commentBy.profilePic} alt="profile-pic" />
                 </div>
                 <div className="cs-kc-comment-body">
                   <div className="cs-kc-comment-meta">
                     <span className={`cs-kc-comment-name${isOwn ? " own" : ""}`}>
-                      {isOwn ? "You" : `User ${c.commentBy?.slice(-3)}`}
+                      {/* {isOwn ? "You" : `User ${c.commentBy.name?.slice(-3)}`} */}
+                      {c.commentBy.name}
                     </span>
                     {posted && <span className="cs-kc-comment-time">{posted}</span>}
                   </div>
                   <p className="cs-kc-comment-text">{c.comment}</p>
                 </div>
+                <button
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    setPostCommentMenuPosition({
+                      top: rect.top + 20,
+                      right: window.innerWidth - rect.right,
+                    });
+                    setIsPostCommentMenuOpen(true);
+                    setCommentUserId(c.commentBy);
+                    setPostCommentId(c._id);
+                    setCommentText(c.comment);
+                  }}
+                  className=" w-full flex justify-end">
+                  <MoreIcon />
+                </button>
               </div>
             );
           })}

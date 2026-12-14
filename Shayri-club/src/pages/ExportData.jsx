@@ -1,4 +1,5 @@
 import React from "react";
+import fileDownload from "js-file-download";
 import { useState, useEffect } from "react";
 import {
   UserCog,
@@ -116,19 +117,19 @@ const EXPORTS = [
 ];
 
 function StatusBadge({ status }) {
-  if (status === "completed") {
+  if (status === "Generated") {
     return (
       <div className="flex items-center gap-1" style={{ color: COLORS.primaryFixedDim }}>
-        <span className="material-symbols-outlined" style={{ fontSize: "14px", fontVariationSettings: "'FILL' 1" }}>
+        <span className="material-symbols-outlined" style={{ fontSize: "14px", fontVariationSettings: "'FILL' 1", color: "green" }}>
           check_circle
         </span>
-        Completed
+        Generated
       </div>
     );
   }
   if (status === "processing") {
     return (
-      <div className="flex items-center gap-1 animate-pulse" style={{ color: COLORS.outlineVariant }}>
+      <div className="flex items-center gap-1 animate-pulse" style={{ color: "yellow" }}>
         <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
           pending
         </span>
@@ -238,7 +239,7 @@ function NewExportRequestForm() {
 
   const requestReport=()=>{
     axiosInstance
-    .post('/api.requestdata',{
+    .post('/api/requestdata',{
       date: selected,
       source: checked,
       format: dataFormat
@@ -373,6 +374,34 @@ function InfoSidebar() {
 }
 
 function RecentExportsTable() {
+
+  const [userExports, setUserExports] = useState([]);
+
+  const fetchUserReport=()=>{
+    axiosInstance.get('/api/exports')
+    .then((response)=>{
+      setUserExports(response.data.data)
+    }).catch((error)=>{
+      console.error("Error", error);
+    })
+  }
+
+  const downloadUserReport=(reportId)=>{
+    axiosInstance.get(`/api/downloadreport?reportId=${reportId}`,{withCredentials: true,responseType:'blob'})
+
+    .then((response)=>{
+      
+      fileDownload(response.data,"dataexport.zip");
+      console.log("respo",response.data);
+    }).catch((error)=>{
+      console.error("Error while downloading report",error);
+    })
+
+  }
+
+  useEffect(()=>{
+    fetchUserReport();
+  }, [])
   return (
     <section className="mt-6">
       <h3 className="text-lg font-semibold mb-4" style={{ color: COLORS.onSurface }}>
@@ -394,9 +423,9 @@ function RecentExportsTable() {
             </tr>
           </thead>
           <tbody className="text-sm">
-            {EXPORTS.map((row, idx) => (
+            {userExports.map((row, idx) => (
               <tr
-                key={row.date}
+                key={row._id}
                 className="transition-colors"
                 style={idx !== EXPORTS.length - 1 ? { borderBottom: `1px solid ${COLORS.borderSubtle}` } : {}}
                 onMouseEnter={(e) => {
@@ -410,27 +439,28 @@ function RecentExportsTable() {
                   {row.date}
                 </td>
                 <td className="py-4 px-4" style={{ color: COLORS.onSurfaceVariant }}>
-                  {row.range}
+                  {/* {row.range} */}All Time
                 </td>
                 <td className="py-4 px-4">
                   <span
                     className="inline-block px-1 py-0.5 text-[10px] uppercase font-bold tracking-wider border"
                     style={{ borderColor: COLORS.borderStrong, backgroundColor: COLORS.surfaceContainer, color: COLORS.onSurface }}
                   >
-                    {row.format}
+                    JSON
                   </span>
                 </td>
                 <td className="py-4 px-4">
                   <StatusBadge status={row.status} />
                 </td>
                 <td className="py-4 px-4 text-right">
-                  {row.status === "completed" ? (
+                  {row.status === "Generated" ? (
                     <a
+                    onClick={()=>downloadUserReport(row._id)}
                       href="#"
                       className="flex items-center justify-end gap-1 underline underline-offset-4 transition-colors"
                       style={{ color: COLORS.onSurface, textDecorationColor: COLORS.borderStrong }}
                     >
-                      {row.action}
+                      Download
                       <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>
                         arrow_downward
                       </span>

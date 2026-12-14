@@ -1328,6 +1328,81 @@ const styles = `
   transition: color 0.2s ease;
 }
 .cs-footer-bottom-btn:hover { color: var(--primary); }
+
+/* ---------------- Edit comment box ---------------- */
+@keyframes cs-edit-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+.cs-editcomment {
+  position: fixed;
+  z-index: 92;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  background: #121317;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+  overflow: hidden;
+  animation: cs-edit-in 0.14s ease-out;
+}
+.cs-editcomment-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: rgba(208,197,175,0.6);
+}
+.cs-editcomment-close {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 5px; background: none; padding: 0;
+  color: rgba(208,197,175,0.5); cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cs-editcomment-close:hover { background: rgba(255,255,255,0.06); color: var(--on-surface); }
+.cs-editcomment-body { padding: 14px 14px 6px; }
+.cs-editcomment textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  max-height: 200px;
+  resize: none;
+  padding: 2px 0 2px 12px;
+  border: none;
+  border-left: 2px solid rgba(212,175,55,0.3);
+  background: transparent;
+  color: var(--on-surface);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.cs-editcomment textarea:focus { border-left-color: var(--primary-container); }
+.cs-editcomment textarea::placeholder { color: rgba(208,197,175,0.35); }
+.cs-editcomment-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 14px 12px;
+}
+.cs-editcomment-hint {
+  font-size: 11px; color: rgba(208,197,175,0.4);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cs-editcomment-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.cs-editcomment-btn {
+  padding: 7px 14px;
+  border: none; border-radius: 6px;
+  font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+.cs-editcomment-btn.ghost { background: none; color: rgba(208,197,175,0.75); }
+.cs-editcomment-btn.ghost:hover { background: rgba(255,255,255,0.05); color: var(--on-surface); }
+.cs-editcomment-btn.primary { background: var(--primary-container); color: #14120a; }
+.cs-editcomment-btn.primary:hover:not(:disabled) { background: #e0bb45; }
+.cs-editcomment-btn.primary:disabled { opacity: 0.35; cursor: not-allowed; }
 `;
 
 /* ---------------------------------------------------------------------------- */
@@ -1856,6 +1931,23 @@ export default function CommunitySPaces({
   const [modalSearch, setModalSearch] = useState("");
   const [SearchParams] = useSearchParams();
   const Navigate = useNavigate();
+  const [user, setUser] = useState("");
+
+  // Edit-comment box state
+  const [isCommentEditOpen, setIsCommentEditOpen] = useState(false);
+  const [editCommentText, setEditCommentText] = useState("");
+  const [editCommentPos, setEditCommentPos] = useState({ top: 0, right: 8 });
+  const [isSavingComment, setIsSavingComment] = useState(false);
+
+  const {
+    isPostCommentMenuOpen,
+    setIsPostCommentMenuOpen, // NEW — use whatever your ModalContext names this setter
+    postCommentMenuPosition,
+    commentUserId,
+    postCommentId,
+    commentText,
+    setCommentText
+  } = useContext(ModalContext)
   
   const sharedPostId = SearchParams.get('share')?SearchParams.get('postId'):null;
   const isShared = SearchParams.get('share');
@@ -1983,11 +2075,23 @@ export default function CommunitySPaces({
     })
   }
 
+  const fetchUser=()=>{
+    axiosInstance.get('/api/user',{
+      withCredentials: true
+    })
+    .then((response)=>{
+      setUser(response.data);
+    }).catch((error)=>{
+      console.error("Error while retrieving user:", error);
+    })
+  }
+
   useEffect(() => {
     fetchPosts();
     fetchUserNotifications();
     fetchLikedPosts();
     handleSharedPostRendering();
+    fetchUser();
   }, []);
 
   const fetchUserKalams = () => {
@@ -2507,10 +2611,202 @@ export default function CommunitySPaces({
     );
   };
 
+  /* ---------------------- Comment menu (uses ModalContext values) ---------------------- */
+  const PostCommentMenu = () => {
+    if (!isPostCommentMenuOpen) return null;
+
+    const MENU_HEIGHT = 60;
+
+    // postCommentMenuPosition is { top, right }, same shape as postMenuPosition
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    const top = Math.max(8, Math.min(postCommentMenuPosition?.top ?? 0, vh - MENU_HEIGHT - 8));
+    const right = Math.max(8, postCommentMenuPosition?.right ?? 8);
+
+    const closeMenu = () => setIsPostCommentMenuOpen(false);
+
+    const handleReportUser = () => {
+      console.log("report user", commentUserId);
+      // TODO: hook up your backend / report modal for users here
+      axiosInstance.post('/api/reportuser',{
+        reportUserId: commentUserId
+      },{
+        withCredentials: true
+      })
+      closeMenu();
+    };
+
+    const handleEditComment = () => {
+      setEditCommentPos({ top, right });   // same position as the menu
+      setEditCommentText(commentText || ""); // prefill with the existing comment text from ModalContext
+      setIsCommentEditOpen(true);
+      closeMenu();
+    };
+
+    return (
+      <>
+      {console.log("comm",commentUserId)}
+      {console.log('user', user._id)}
+        <div
+          className="cs-postmenu-backdrop"
+          onClick={closeMenu}
+          onContextMenu={(e) => { e.preventDefault(); closeMenu(); }}
+        />
+        <div
+          className="cs-postmenu"
+          role="menu"
+          style={{ top, right }}
+          onClick={(e) => e.stopPropagation()}
+        >
+{    (commentUserId._id !== user._id) &&    <button className="cs-postmenu-item danger" role="menuitem" onClick={handleReportUser}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 21V4" />
+              <path d="M5 4h11l-2 4 2 4H5" />
+            </svg>
+            Report user
+          </button>}
+{ (commentUserId._id === user._id) &&       <button className="cs-postmenu-item danger" role="menuitem" onClick={handleEditComment}>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 21V4" />
+              <path d="M5 4h11l-2 4 2 4H5" />
+            </svg>
+            Edit
+          </button>}
+        </div>
+      </>
+    );
+  };
+
   const handleDeAttach = () => {
     console.log("deAttach function ran!!!");
     album ? setAlbum(null) : setKalam(null);
     setIsAttached(false);
+  };
+
+  /* ---------------------- Edit comment box ---------------------- */
+  const closeCommentEdit = () => {
+    setIsCommentEditOpen(false);
+    setEditCommentText("");
+    setIsSavingComment(false);
+  };
+
+  const handleSubmitCommentEdit = () => {
+    const text = editCommentText.trim();
+    if (!text || isSavingComment) return;
+    if (text === (commentText || "").trim()) return; // nothing changed
+
+    setIsSavingComment(true);
+    axiosInstance
+      .post('/api/editcomment', {
+        commentId: postCommentId,
+        text: text,
+      }, { withCredentials: true })
+      .then((response) => {
+        console.log("comment edited", response.data);
+        setCommentText(text); // keep ModalContext in sync with the edited comment
+        closeCommentEdit();
+      })
+      .catch((error) => {
+        console.error("Error while editing comment", error);
+        setIsSavingComment(false);
+      });
+  };
+
+  const CommentEditBox = () => {
+    if (!isCommentEditOpen) return null;
+
+    const BOX_HEIGHT = 200;
+    const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+    const top = Math.max(8, Math.min(editCommentPos?.top ?? 0, vh - BOX_HEIGHT - 8));
+    const right = Math.max(8, editCommentPos?.right ?? 8);
+
+    const trimmed = editCommentText.trim();
+    const unchanged = trimmed === (commentText || "").trim();
+    const canSave = !!trimmed && !unchanged && !isSavingComment;
+
+    const autoGrow = (el) => {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 200) + "px";
+    };
+
+    return (
+      <>
+        <div className="cs-postmenu-backdrop" onClick={closeCommentEdit} />
+        <div
+          className="cs-editcomment"
+          role="dialog"
+          aria-label="Edit comment"
+          style={{ top, right }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="cs-editcomment-head">
+            <span>Edit comment</span>
+            <button
+              type="button"
+              className="cs-editcomment-close"
+              aria-label="Close"
+              onClick={closeCommentEdit}
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="cs-editcomment-body">
+            <textarea
+              autoFocus
+              ref={autoGrow}
+              value={editCommentText}
+              placeholder="Write your comment..."
+              onChange={(e) => { setEditCommentText(e.target.value); autoGrow(e.target); }}
+              onFocus={(e) => { const n = e.target.value.length; e.target.setSelectionRange(n, n); }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") closeCommentEdit();
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); handleSubmitCommentEdit(); }
+              }}
+            />
+          </div>
+
+          <div className="cs-editcomment-foot">
+            <span className="cs-editcomment-hint">Esc to cancel · Ctrl+Enter to save</span>
+            <div className="cs-editcomment-actions">
+              <button type="button" className="cs-editcomment-btn ghost" onClick={closeCommentEdit}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="cs-editcomment-btn primary"
+                disabled={!canSave}
+                onClick={handleSubmitCommentEdit}
+              >
+                {isSavingComment ? "Saving…" : "Save"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </>
+    );
   };
 
   /* ---------------------- Report modal handlers ---------------------- */
@@ -3091,6 +3387,16 @@ export default function CommunitySPaces({
         {/* Post menu — driven by ModalContext (isPostMenuOpen / postMenuPosition / menuPostId) */}
         {
           PostMenu()
+        }
+
+        {/* Comment menu — driven by ModalContext (isPostCommentMenuOpen / postCommentMenuPosition / commentUserId) */}
+        {
+          PostCommentMenu()
+        }
+
+        {/* Edit comment box — opened from the "Edit" item of the comment menu */}
+        {
+          CommentEditBox()
         }
 
         {/* <RightSidebar userAvatarUrl={userAvatarUrl} onPublish={onPublish} /> */}
