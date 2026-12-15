@@ -4198,7 +4198,7 @@ export function PoetProfileDashboard({
     formdata.append("profilePic", file.current);
     formdata.append("userId",userId)
     formdata.append("fileType", "profilePic")
-    axiosInstance.post("/upload",formdata, {
+    axiosInstance.post("/api/upload",formdata, {
       headers:{"Content-Type":"multipart/form-data"},
       withCredentials: true,
       
