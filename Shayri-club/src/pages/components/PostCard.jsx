@@ -145,13 +145,13 @@ const styles = `
   align-items: center;
   justify-content: flex-start;
   text-align: left;
-  gap: 14px;
+  gap: 18px;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: #1a1b20;
   cursor: pointer;
-  padding: 10px 12px;
+  padding: 14px 16px;
   transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .pc-embed:hover {
@@ -163,13 +163,14 @@ const styles = `
 }
 .pc-embed-media {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 100px;
+  height: 100px;
   flex-shrink: 0;
-  border-radius: 7px;
+  border-radius: 10px;
   overflow: hidden;
   background: #27272a;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 .pc-embed-img {
   width: 100%;
@@ -188,20 +189,20 @@ const styles = `
   flex: 1;
 }
 .pc-embed-title {
-  font-size: 14px;
-  line-height: 19px;
+  font-size: 17px;
+  line-height: 23px;
   letter-spacing: -0.01em;
   color: #f4f4f5;
-  margin: 0 0 2px 0;
-  font-weight: 500;
+  margin: 0 0 4px 0;
+  font-weight: 600;
   width: 100%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .pc-embed-desc {
-  font-size: 12.5px;
-  line-height: 17px;
+  font-size: 13.5px;
+  line-height: 19px;
   color: #8e929b;
   margin: 0;
   width: 100%;
@@ -213,14 +214,14 @@ const styles = `
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   background: #f4f4f5;
   color: #111215;
   border: none;
-  padding: 7px 13px;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
@@ -324,16 +325,16 @@ const styles = `
   }
   .pc-text.pc-text-with-embed { margin-bottom: 14px; }
 
-  .pc-embed { gap: 10px; padding: 8px 10px; }
-  .pc-embed-media { width: 48px; height: 48px; border-radius: 6px; }
-  .pc-embed-title { font-size: 13px; line-height: 17px; }
-  .pc-embed-desc { font-size: 11.5px; line-height: 15px; }
+  .pc-embed { gap: 12px; padding: 12px; }
+  .pc-embed-media { width: 72px; height: 72px; border-radius: 8px; }
+  .pc-embed-title { font-size: 15px; line-height: 20px; }
+  .pc-embed-desc { font-size: 12.5px; line-height: 17px; }
   .pc-cta {
     gap: 5px;
-    padding: 6px 11px;
-    border-radius: 7px;
-    font-size: 11.5px;
-    line-height: 15px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .pc-footer { padding-top: 10px; margin-top: 14px; }
@@ -363,7 +364,7 @@ const MoreIcon = (props) => (
 );
 
 const PlayIcon = (props) => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" {...props}>
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" {...props}>
     <path d="M8 5v14l11-7z" />
   </svg>
 );

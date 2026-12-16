@@ -68,6 +68,7 @@ import TooManyRequests from './pages/Error pages/TooManyRequests403';
 import HelpCenter from './legal/HelpCenter';
 import AboutUs from './legal/AboutUs';
 import RefundPolicy from './legal/Cancellation&refeunPolicy';
+import ReportContent from './pages/ReportContent';
 
 
 function App() {
@@ -173,6 +174,7 @@ onMessage(messaging, (data) => {
       <Route path='/helpcenter' element= {<HelpCenter/>}/>
       <Route path='/aboutus' element= {<AboutUs/>}/>
       <Route path='/cancellation&refundpolicy' element= {<RefundPolicy/>}/>
+      <Route path='/settings/support/reportcontent' element= {<ReportContent/>}/>
 
       {/* <ContextProvider>
         <Kalam/>

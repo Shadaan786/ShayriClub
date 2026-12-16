@@ -13,7 +13,7 @@ export default function SupportSection() {
         <LinkRow title="Help & Support" />
         <LinkRow link2={"reportproblem"} title="Report a Problem" />
         <LinkRow link2={"suggestimprovement"} title="Suggest an Improvement" />
-        <LinkRow title="Report Content" />
+        <LinkRow link2={"reportcontent"} title="Report Content" />
       </div>
       <SaveButton onClick={handleSaveSupport} />
     </div>

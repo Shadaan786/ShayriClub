@@ -44,9 +44,14 @@ export default function NotificationsSection() {
 
   if (!userNotifications) {
     return (
-      <>
-        <h1 className="text-9xl">Loading.....</h1>
-      </>
+      <div role="status" className="flex flex-col items-center justify-center min-h-[320px] text-center" style={{ color: colors.onSurface }}>
+        <svg aria-hidden="true" className="w-10 h-10 mb-5 animate-spin" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="17" stroke="currentColor" strokeWidth="2.5" opacity="0.15" />
+          <path d="M20 3a17 17 0 0 1 17 17" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+        <p className="text-sm font-semibold">Loading notifications</p>
+        <p className="text-xs mt-1 opacity-60">Fetching your preferences</p>
+      </div>
     );
   }
 

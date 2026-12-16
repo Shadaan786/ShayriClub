@@ -13,6 +13,7 @@ import { LogoutIcon } from "@animateicons/react/lucide";
 import logo from "../public/logo2.svg"
 import Dropdown from "./pages/components/Dropdown";
 import { Crown } from "lucide-react";
+import LiveReleaseSection from "./pages/components/LiveReleaseSection";
 
 // Placeholder components - replace with your actual imports
 const CanvasStars = () => (
@@ -192,298 +193,132 @@ const ArrowUpIcon = (p) => (
 export const Footer = () => {
 
   const Navigate = useNavigate();
+  const social = "w-9 h-9 rounded-lg bg-zinc-900 hover:bg-violet-500/10 border border-zinc-800 hover:border-violet-500/40 text-zinc-400 hover:text-white flex items-center justify-center transition-all";
+  const link = "group flex items-center hover:text-white transition-colors duration-150";
+  const slide = "group-hover:translate-x-1 transition-transform";
+  const heading = "text-sm font-semibold text-white tracking-wider uppercase font-sans";
 
   return (
     <>
-      {/* ==================== ENHANCED PROFESSIONAL FOOTER ==================== */}
-      <footer className="relative mt-20 border-t border-amber-500/20 bg-gradient-to-b from-[#0e0417] via-[#090210] to-[#040107] overflow-hidden">
-        {/* Ambient Golden Glow behind footer */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 0%, rgba(217, 119, 6, 0.12) 0%, rgba(244, 63, 94, 0.05) 35%, transparent 70%)",
-          }}
-        ></div>
+      <footer className="relative mt-20 border-t border-zinc-800 bg-[#09090b] overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none" style={{ background: "radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.16) 0%, rgba(8, 145, 178, 0.06) 35%, transparent 70%)" }}></div>
 
-        {/* Decorative Top Divider Accent */}
-        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-amber-400/40 to-transparent"></div>
+        <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-violet-400/40 to-transparent"></div>
 
-        {/* Top Pre-Footer Callout / Literary Newsletter Section */}
-        <div className="relative border-b border-white/5 bg-white/[0.015]">
+        <div className="relative border-b border-zinc-800 bg-zinc-900/40">
           <div className="max-w-7xl mx-auto px-6 py-12 lg:py-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-between">
               <div className="lg:col-span-6 space-y-2">
-                <div className="flex items-center gap-2 text-amber-400 text-xs font-semibold tracking-wider uppercase">
+                <div className="flex items-center gap-2 text-zinc-300 text-xs font-semibold tracking-wider uppercase">
                   <SparklesIcon className="w-5 h-5" />
                   Experience exclusive Kalam of the Week &amp; <br /> featured curators section
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-serif text-white font-medium">
-                  Curated couplets, literary contests &amp; essays.
-                </h3>
-                <p className="text-sm text-slate-400 max-w-lg">
-                  Join various literary enthusiasts who receive handpicked gazals, poetry writing prompts, and festival invites every Sunday morning.
-                </p>
+                <h3 className="text-2xl sm:text-3xl font-serif text-white font-medium">Curated couplets, literary contests &amp; essays.</h3>
+                <p className="text-sm text-zinc-400 max-w-lg">Join various literary enthusiasts who receive handpicked gazals, poetry writing prompts, and festival invites every Sunday morning.</p>
               </div>
               <div className="lg:col-span-6">
-                <form
-                  className="flex flex-col sm:flex-row gap-3 max-w-lg lg:ml-auto"
-                  onSubmit={(e) => e.preventDefault()}
-                >
+                <form className="flex flex-col sm:flex-row gap-3 max-w-lg lg:ml-auto" onSubmit={(e) => e.preventDefault()}>
                   <div className="relative flex-1">
-                    <MailIcon className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-                    <input
-                      className="w-full bg-[#160824]/80 text-white placeholder-slate-500 text-sm rounded-xl pl-11 pr-4 py-3.5 border border-amber-500/25 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/20 transition-all"
-                      placeholder="Enter your email for the gazette..."
-                      required
-                      type="email"
-                    />
+                    <MailIcon className="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <input className="w-full bg-zinc-900 text-white placeholder-zinc-500 text-sm rounded-xl pl-11 pr-4 py-3.5 border border-zinc-800 focus:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/20 transition-all" placeholder="Enter your email for the gazette..." required type="email" />
                   </div>
-                  <button
-                    className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 hover:brightness-110 text-neutral-950 font-semibold text-sm transition-all shadow-md shadow-amber-500/10 flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]"
-                    type="submit"
-                  >
+                  <button className="px-6 py-3.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-sm transition-all shadow-md shadow-black/40 flex items-center justify-center gap-2 whitespace-nowrap active:scale-[0.98]" type="submit">
                     <span>Subscribe</span>
                     <ArrowRightIcon className="w-4 h-4" />
                   </button>
                 </form>
-                <p className="text-[11px] text-slate-500 mt-2 lg:text-right">
-                  Zero spam. Unsubscribe with one click anytime.
-                </p>
+                <p className="text-[11px] text-zinc-500 mt-2 lg:text-right">Zero spam. Unsubscribe with one click anytime.</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Main Multi-Column Footer Grid */}
         <div className="relative max-w-7xl mx-auto px-6 pt-16 pb-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
-            {/* Brand & Mission Column (Col 1-4) */}
             <div className="lg:col-span-4 space-y-5">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 pl-20">
+                <img src={logo} alt="Alfaz logo" className="h-12 sm:h-14 w-auto" />
                 <h1 className="relative inline-block text-4xl sm:text-5xl leading-none font-black tracking-wide cursor-default group">
-                  {/* Soft Glow layer behind text */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 blur-xl opacity-40 bg-gradient-to-r from-amber-400 via-rose-400 to-orange-400 bg-clip-text text-transparent transition-opacity duration-500 group-hover:opacity-75"
-                    style={{ fontFamily: "'Playfair Display', serif" }}
-                  >
-                    Alfaz
-                  </span>
-
-                  {/* Main text with composite Urdu & Script flourish */}
+                  <span aria-hidden="true" className="absolute inset-0 blur-xl opacity-40 bg-gradient-to-r from-amber-400 via-rose-400 to-orange-400 bg-clip-text text-transparent transition-opacity duration-500 group-hover:opacity-75" style={{ fontFamily: "'Playfair Display', serif" }}>Alfaz</span>
                   <span className="relative inline-block">
-                    <span
-                      className="bg-gradient-to-r from-amber-300 to-yellow-400 bg-clip-text text-transparent"
-                      style={{ fontFamily: "'Dancing Script', cursive" }}
-                    >
-                      A
-                    </span>
-                    <bdi
-                      className="inline-block -mx-0.5 translate-y-[3px] bg-gradient-to-r from-rose-400 via-fuchsia-400 to-pink-500 bg-clip-text text-transparent"
-                      style={{ fontFamily: "'Noto Nastaliq Urdu', serif" }}
-                    >
-                      لف
-                    </bdi>
-                    <span
-                      className="bg-gradient-to-r from-yellow-400 to-amber-300 bg-clip-text text-transparent"
-                      style={{ fontFamily: "'Dancing Script', cursive" }}
-                    >
-                      az
-                    </span>
+                    <span className="bg-gradient-to-r from-amber-300 to-yellow-400 bg-clip-text text-transparent" style={{ fontFamily: "'Dancing Script', cursive" }}>A</span>
+                    <bdi className="inline-block -mx-0.5 translate-y-[3px] bg-gradient-to-r from-rose-400 via-fuchsia-400 to-pink-500 bg-clip-text text-transparent" style={{ fontFamily: "'Noto Nastaliq Urdu', serif" }}>لف</bdi>
+                    <span className="bg-gradient-to-r from-yellow-400 to-amber-300 bg-clip-text text-transparent" style={{ fontFamily: "'Dancing Script', cursive" }}>az</span>
                   </span>
                 </h1>
-                {/* <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                  Shayri Club
-                </span> */}
               </div>
 
-              <p className="text-slate-400 text-sm leading-relaxed max-w-sm">
-                A sanctuary for poets, shayars, and novelists to immortalize their words, connect through soulful recitations, and celebrate the nuance of multilingual literature.
-              </p>
+              <p className="text-zinc-400 text-sm leading-relaxed max-w-sm">A sanctuary for poets, shayars, and novelists to immortalize their words, connect through soulful recitations, and celebrate the nuance of multilingual literature.</p>
 
-              {/* Community Trust Badges */}
               <div className="flex items-center gap-4 pt-1">
                 <div className="flex -space-x-2">
-                  <img alt="Poet Avatar" className="inline-block h-8 w-8 rounded-full ring-2 ring-[#0e0417] object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg" />
-                  <img alt="Writer Avatar" className="inline-block h-8 w-8 rounded-full ring-2 ring-[#0e0417] object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg" />
-                  <img alt="Contributor" className="inline-block h-8 w-8 rounded-full ring-2 ring-[#0e0417] object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg" />
-                  {/* <div className="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-[#0e0417] bg-amber-500/20 text-amber-300 text-[10px] font-bold">
-                    +18k
-                  </div> */}
+                  {["Poet Avatar", "Writer Avatar", "Contributor"].map((alt) => (
+                    <img key={alt} alt={alt} className="inline-block h-8 w-8 rounded-full ring-2 ring-[#09090b] object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg" />
+                  ))}
                 </div>
-                {/* <div className="text-xs text-slate-400">
-                  <span className="text-white font-medium">18,500+</span> Published Writers
-                </div> */}
               </div>
 
-              {/* Social Icon Links with Tooltip/Hover Glow */}
               <div className="flex items-center gap-2.5 pt-2">
-               
-                <a aria-label="Twitter / X" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/10 border border-white/5 hover:border-amber-500/30 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-all" href="https://x.com/AlfazHQ" target="_blank">
-                  <TwitterIcon className="w-4 h-4" />
-                </a>
-                 <a aria-label="Instagram" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/10 border border-white/5 hover:border-amber-500/30 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-all" href="https://instagram.com" target="_blank">
-                  <InstagramIcon className="w-4 h-4" />
-                </a>
-                <a aria-label="YouTube" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/10 border border-white/5 hover:border-amber-500/30 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-all" href="https://youtube.com" target="_blank">
-                  <YoutubeIcon className="w-4 h-4" />
-                </a>
-                {/* <a aria-label="Spotify" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/10 border border-white/5 hover:border-amber-500/30 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-all" href="#">
-                  <MicIcon className="w-4 h-4" />
-                </a> */}
-                <a aria-label="GitHub" className="w-9 h-9 rounded-lg bg-white/5 hover:bg-amber-500/10 border border-white/5 hover:border-amber-500/30 text-slate-400 hover:text-amber-300 flex items-center justify-center transition-all" href="https://github.com" target="_blank">
-                  <GithubIcon className="w-4 h-4" />
-                </a>
+                <a aria-label="Twitter / X" className={social} href="https://x.com/AlfazHQ" target="_blank"><TwitterIcon className="w-4 h-4" /></a>
+                <a aria-label="Instagram" className={social} href="https://instagram.com" target="_blank"><InstagramIcon className="w-4 h-4" /></a>
+                <a aria-label="YouTube" className={social} href="https://youtube.com" target="_blank"><YoutubeIcon className="w-4 h-4" /></a>
+                <a aria-label="GitHub" className={social} href="https://github.com" target="_blank"><GithubIcon className="w-4 h-4" /></a>
               </div>
             </div>
 
-            {/* Column 2: Explore (Col 5-6) */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center gap-2">
-                {/* <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span> */}
-                <h4 className="text-sm font-semibold text-white tracking-wider uppercase font-sans">Explore</h4>
-              </div>
-              <ul className="space-y-3 text-sm text-slate-400">
+              <div className="flex items-center gap-2"><h4 className={heading}>Explore</h4></div>
+              <ul className="space-y-3 text-sm text-zinc-400">
+                <li><a className={`${link} justify-between`} href="/kalam"><span className={slide}>Kalam (Poetry)</span></a></li>
+                <li><a className={link} href="/spaces"><span className={slide}>Community Circle</span></a></li>
+                <li><a className={link} href="/social"><span className={slide}>Browse Categories</span></a></li>
                 <li>
-                  <a className="group flex items-center justify-between hover:text-white transition-colors duration-150" href="/kalam">
-                    <span className="group-hover:translate-x-1 transition-transform">Kalam (Poetry)</span>
-                    {/* <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">Hot</span> */}
+                  <a className={`${link} justify-between`} href="/albumslive">
+                    <span className={slide}>Audio Recitations</span>
+                    <HeadphonesIcon className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white" />
                   </a>
                 </li>
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/spaces">
-                    <span className="group-hover:translate-x-1 transition-transform">Community Circle</span>
-                  </a>
-                </li>
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/social">
-                    <span className="group-hover:translate-x-1 transition-transform">Browse Categories</span>
-                  </a>
-                </li>
-                {/* <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="#">
-                    <span className="group-hover:translate-x-1 transition-transform">Mushaira Live Rooms</span>
-                  </a>
-                </li> */}
-                <li>
-                  <a className="group flex items-center justify-between hover:text-white transition-colors duration-150" href="/albumslive">
-                    <span className="group-hover:translate-x-1 transition-transform">Audio Recitations</span>
-                    <HeadphonesIcon className="w-3.5 h-3.5 text-slate-500 group-hover:text-amber-400" />
-                  </a>
-                </li>
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/albumslive">
-                    <span className="group-hover:translate-x-1 transition-transform">Featured Shayars</span>
-                  </a>
-                </li>
+                <li><a className={link} href="/albumslive"><span className={slide}>Featured Shayars</span></a></li>
               </ul>
             </div>
 
-            {/* Column 3: Resources & Academy (Col 7-8) */}
             <div className="lg:col-span-3 space-y-4">
-              <div className="flex items-center gap-2">
-                {/* <span className="w-1.5 h-1.5 rounded-full bg-rose-400"></span> */}
-                <h4 className="text-sm font-semibold text-white tracking-wider uppercase font-sans">Writers &amp; Guild</h4>
-              </div>
-              <ul className="space-y-3 text-sm text-slate-400">
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/aboutus">
-                    <span className="group-hover:translate-x-1 transition-transform">About Us</span>
-                  </a>
-                </li>
-               
-                
-              
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/helpcenter">
-                    <span className="group-hover:translate-x-1 transition-transform">Help &amp; Creator Support</span>
-                  </a>
-                </li>
+              <div className="flex items-center gap-2"><h4 className={heading}>Writers &amp; Guild</h4></div>
+              <ul className="space-y-3 text-sm text-zinc-400">
+                <li><a className={link} href="/aboutus"><span className={slide}>About Us</span></a></li>
+                <li><a className={link} href="/helpcenter"><span className={slide}>Help &amp; Creator Support</span></a></li>
               </ul>
             </div>
 
-            {/* Column 4: Legal & System Status (Col 9-12) */}
             <div className="lg:col-span-3 space-y-4">
-              <div className="flex items-center gap-2">
-                {/* <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> */}
-                <h4 className="text-sm font-semibold text-white tracking-wider uppercase font-sans">Legal &amp; Transparency</h4>
-              </div>
-              <ul className="space-y-3 text-sm text-slate-400">
+              <div className="flex items-center gap-2"><h4 className={heading}>Legal &amp; Transparency</h4></div>
+              <ul className="space-y-3 text-sm text-zinc-400">
                 <li>
-                  <button
-                    onClick={() => Navigate('/privacyPolicy')}
-                    className="group flex items-center justify-between w-full text-left hover:text-white transition-colors duration-150"
-                  >
-                    <span className="group-hover:translate-x-1 transition-transform">Privacy Policy</span>
-                    <ShieldCheckIcon className="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400" />
+                  <button onClick={() => Navigate('/privacyPolicy')} className={`${link} justify-between w-full text-left`}>
+                    <span className={slide}>Privacy Policy</span>
+                    <ShieldCheckIcon className="w-3.5 h-3.5 text-zinc-500 group-hover:text-white" />
                   </button>
                 </li>
-                <li>
-                  <button
-                    onClick={() => Navigate('/termsofservices')}
-                    className="group flex items-center w-full text-left hover:text-white transition-colors duration-150"
-                  >
-                    <span className="group-hover:translate-x-1 transition-transform">Terms of Service</span>
-                  </button>
-                </li>
-                {/* <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="#">
-                    <span className="group-hover:translate-x-1 transition-transform">Copyright &amp; Intellectual Rights</span>
-                  </a>
-                </li> */}
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="mailto:alfaz.platform@gmail.com"> 
-                  <span className="group-hover:translate-x-1 transition-transform">Contact &amp; Inquiries</span> 
-                </a>
-                </li>
-                <li>
-                  <a className="group flex items-center hover:text-white transition-colors duration-150" href="/cancellation&refundpolicy"> 
-                  <span className="group-hover:translate-x-1 transition-transform">Cancellation &amp; Refund Policy</span> 
-                </a>
-                </li>
+                <li><button onClick={() => Navigate('/termsofservices')} className={`${link} w-full text-left`}><span className={slide}>Terms of Service</span></button></li>
+                <li><a className={link} href="mailto:alfaz.platform@gmail.com"><span className={slide}>Contact &amp; Inquiries</span></a></li>
+                <li><a className={link} href="/cancellation&refundpolicy"><span className={slide}>Cancellation &amp; Refund Policy</span></a></li>
               </ul>
-
-              {/* System Status Card */}
-              {/* <div className="mt-4 p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                  </span>
-                  <span className="text-xs text-slate-300 font-medium">All Systems Operational</span>
-                </div>
-                <span className="text-[11px] text-slate-500">v2.4.0</span>
-              </div> */}
             </div>
           </div>
 
-          {/* Bottom Bar: Copyright, Language Switcher, Regional note */}
-          <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+          <div className="pt-8 border-t border-zinc-800 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-center md:text-left">
-              {/* <span>© 2026 <strong className="text-slate-400 font-semibold">Alfaz</strong>. All rights reserved.</span> */}
-              <span className="hidden sm:inline text-slate-700">•</span>
-              <span className="text-slate-400">Crafted with devotion for Urdu, Hindi &amp; English verse.</span>
+              <span className="hidden sm:inline text-zinc-700">•</span>
+              <span className="text-zinc-400">Crafted with devotion for Urdu, Hindi &amp; English verse.</span>
             </div>
             <div className="flex items-center gap-6">
-              {/* Language Selector Mockup */}
               <a href="mailto:alfaz.platform@gmail.com">
-              <button className="inline-flex items-center gap-1.5 text-slate-400 hover:text-amber-300 transition-colors">
-                <MailIcon className="w-3.5 h-3.5" />
-                <span>contact us alfaz.platform@gmail.com</span>
-                {/* <ChevronDownIcon className="w-3 h-3" /> */}
-              </button>
+                <button className="inline-flex items-center gap-1.5 text-zinc-400 hover:text-white transition-colors">
+                  <MailIcon className="w-3.5 h-3.5" />
+                  <span>contact us alfaz.platform@gmail.com</span>
+                </button>
               </a>
-
-              {/* Back to top button */}
-              <a
-                className="inline-flex items-center gap-1 text-slate-400 hover:text-white transition-colors"
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-              >
+              <a className="inline-flex items-center gap-1 text-zinc-400 hover:text-white transition-colors" href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                 <span>Back to top</span>
                 <ArrowUpIcon className="w-3.5 h-3.5" />
               </a>
@@ -2493,55 +2328,7 @@ useEffect(() => {
  
 
         {/* Featured Section */}
-        <section className="py-20 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-end justify-between mb-8">
-              <div>
-                <h3 className="text-3xl sm:text-4xl font-bold text-white mb-2">
-                  Featured Collections
-                </h3>
-                <p className="text-gray-400">Discover curated poetry and shayari from our community</p>
-              </div>
-              <a href="/browse" className="hidden sm:flex items-center gap-2 text-purple-400 hover:text-purple-300 transition">
-                View All
-                <ChevronRight size={20} />
-              </a>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Carousel Card */}
-              <div className="bg-white/5 backdrop-blur-lg rounded-2xl p-6 border border-white/10 hover:border-white/20 transition">
-                <Carousel>
-                  {slides.map((url, index) => (
-                    <div key={index} className="w-full flex-shrink-0">
-                      <img
-                        src={url}
-                        className="w-full h-[400px] object-cover rounded-xl"
-                        alt={`Featured ${index + 1}`}
-                      />
-                    </div>
-                  ))}
-                </Carousel>
-              </div>
-
-              {/* Stats/Info Cards */}
-              <div className="space-y-6">
-                <div className="bg-gradient-to-br from-purple-600/20 to-pink-600/20 backdrop-blur-lg rounded-2xl p-6 border border-purple-500/20">
-                  <h4 className="text-2xl font-bold text-white mb-2">Poets</h4>
-                  <p className="text-gray-300">Various poets and their artworks to explore</p>
-                </div>
-                <div className="bg-gradient-to-br from-blue-600/20 to-purple-600/20 backdrop-blur-lg rounded-2xl p-6 border border-blue-500/20">
-                  <h4 className="text-2xl font-bold text-white mb-2">Works</h4>
-                  <p className="text-gray-300">Published poems and shayari across all genres</p>
-                </div>
-                <div className="bg-gradient-to-br from-pink-600/20 to-yellow-600/20 backdrop-blur-lg rounded-2xl p-6 border border-pink-500/20">
-                  <h4 className="text-2xl font-bold text-white mb-2">Events</h4>
-                  <p className="text-gray-300">Kalam of the Week and other community gatherings</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <LiveReleaseSection/>
 
         <Footer />
       </div>

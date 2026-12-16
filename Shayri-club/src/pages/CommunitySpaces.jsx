@@ -2954,7 +2954,7 @@ export default function CommunitySPaces({
                       title: item.featuredAlbum.name,
                       imageUrl:
                         item.featuredAlbum.albumCover,
-                      description: "This is description",
+                      description: "By Arif Karimi",
                       ctaLabel: "Listen Now",
                     }}
                   />
