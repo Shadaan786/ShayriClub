@@ -14,6 +14,7 @@ import logo from "../public/logo2.svg"
 import Dropdown from "./pages/components/Dropdown";
 import { Crown } from "lucide-react";
 import LiveReleaseSection from "./pages/components/LiveReleaseSection";
+import avtar from '../public/avatar.png'
 
 // Placeholder components - replace with your actual imports
 const CanvasStars = () => (
@@ -567,11 +568,16 @@ useEffect(() => {
       <div className="relative z-10">
 {/* Navbar */}
 
-<nav className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-black via-[#1a0828] to-black backdrop-blur-lg border-b border-amber-500/20">
+{/* Drop-in replacement for your existing <nav>. Uses the same variables and imports. */}
+<nav
+  aria-label="Primary"
+  className="fixed top-0 left-0 right-0 z-50 bg-[#09090b] border-b border-zinc-800/90"
+  style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
+>
   <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-    <div className="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+    <div className="flex items-center justify-between h-16 gap-2 sm:gap-6">
 
-      {/* Logo */}
+      {/* Logo and brand name (unchanged) */}
       <div className="flex-shrink-0 flex items-center gap-1.5 sm:gap-2.5 group cursor-pointer min-w-0">
         <div className="relative flex-shrink-0">
           <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 rounded-full blur-md opacity-30 group-hover:opacity-60 transition-opacity duration-500" />
@@ -614,71 +620,71 @@ useEffect(() => {
         </h1>
       </div>
 
-      {/* Desktop Navigation — grouped pill for visual separation */}
-      <div className="hidden md:flex items-center gap-1 px-1.5 py-1.5">
-        <a
-          href="/kalam"
-          className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-amber-300 transition-colors rounded-full hover:bg-amber-400/10"
-        >
-          Kalam
-        </a>
-        <a
-          href="/spaces"
-          className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-amber-300 transition-colors rounded-full hover:bg-amber-400/10"
-        >
-          Community
-        </a>
-        <a
-          href="/Social"
-          className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-amber-300 transition-colors rounded-full hover:bg-amber-400/10"
-        >
-          Browse
-        </a>
-        <a
-          href="/albumsLive"
-          className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-amber-300 transition-colors rounded-full hover:bg-amber-400/10"
-        >
-          Library
-        </a>
-
-        {/* Try Alfaz Pro — golden button (desktop) */}
-        <a
-          onClick={()=>setIsPremiumModal(true)}
-          className="ml-2 inline-flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-black rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 shadow-[0_0_14px_rgba(251,191,36,0.45)] hover:shadow-[0_0_22px_rgba(251,191,36,0.75)] hover:scale-105 transition-all duration-300 whitespace-nowrap"
-        >
-          <Crown size={15} strokeWidth={2.5} />
-          Try Alfaz Pro
-        </a>
+      {/* Center navigation */}
+      <div className="hidden md:flex items-center gap-7">
+        {[
+          ["Kalam", "/kalam"],
+          ["Community", "/spaces"],
+          ["Browse", "/Social"],
+          ["Library", "/albumsLive"],
+        ].map(([label, path]) => (
+          <a
+            key={path}
+            href={path}
+            aria-current={window.location.pathname === path ? "page" : undefined}
+            className={`py-1 text-[13.5px] font-medium transition-colors duration-150 ${
+              window.location.pathname === path ? "text-zinc-50" : "text-zinc-400 hover:text-zinc-100"
+            }`}
+          >
+            {label}
+          </a>
+        ))}
       </div>
 
-      {/* Right-side actions — all grouped in one consistent flex row */}
-      <div className="flex items-center gap-0.5 sm:gap-3 flex-shrink-0">
+      {/* Right-side actions */}
+      <div className="flex items-center gap-0.5 sm:gap-2 flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsPremiumModal(true)}
+          className="hidden sm:inline-block px-2.5 py-1.5 text-[13.5px] font-medium text-amber-300 hover:text-amber-200 transition-colors whitespace-nowrap"
+        >
+          Try Alfaz Pro
+        </button>
+
+        <div
+          aria-hidden="true"
+          className={`hidden h-4 w-px bg-zinc-800 mx-1 ${isLoggedIn ? "sm:block" : "md:block"}`}
+        />
 
         {isLoggedIn && (
           <button
+            type="button"
             onClick={() => setNotificationOpened(true)}
             aria-label="Notifications"
-            className="relative p-2 sm:p-2.5 rounded-lg text-gray-300 hover:text-amber-300 hover:bg-amber-400/10 transition-colors"
+            className="relative p-2 rounded-lg text-zinc-400 hover:text-zinc-100 transition-colors"
           >
-            <BellRingIcon size={18} className="sm:hidden" duration={1} color="currentColor" />
-            <BellRingIcon size={22} className="hidden sm:block" duration={1} color="currentColor" />
-            {isActiveNotification &&   <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-1.5 h-1.5 sm:w-2 sm:h-2 bg-rose-500 rounded-full ring-2 ring-black" />}
+            <svg width="18" height="18" strokeWidth="1.75" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
+            {isActiveNotification && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-[#09090b]" />
+            )}
           </button>
         )}
 
-        {/* Auth / profile — desktop only */}
-        <div className="hidden md:flex items-center gap-3">
+        {/* Desktop auth / profile */}
+        <div className="hidden md:flex items-center gap-2">
           {!isLoggedIn && (
             <>
               <button
-                onClick={() => Navigate('/Signup/Login')}
-                className="px-5 py-2 text-sm font-medium text-white hover:bg-white/10 transition rounded-lg border border-white/20"
+                type="button"
+                onClick={() => Navigate("/Signup/Login")}
+                className="px-3.5 py-1.5 text-[13.5px] font-medium text-zinc-400 hover:text-zinc-100 rounded-lg hover:bg-zinc-900 transition-colors"
               >
                 Login
               </button>
               <button
-                onClick={() => Navigate('/Signup')}
-                className="px-5 py-2 text-sm font-semibold bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 text-black rounded-lg hover:shadow-lg hover:shadow-orange-500/40 transition"
+                type="button"
+                onClick={() => Navigate("/Signup")}
+                className="px-4 py-1.5 text-[13.5px] font-semibold bg-zinc-100 hover:bg-white text-zinc-950 rounded-lg transition-colors"
               >
                 Sign Up
               </button>
@@ -686,82 +692,100 @@ useEffect(() => {
           )}
 
           {isLoggedIn && (
-            <div className="flex items-center gap-2 pl-2 pr-1 py-1 rounded-lg border border-white/10 hover:border-amber-400/30 hover:bg-amber-400/5 transition-colors">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-black text-xs font-bold flex-shrink-0">
-                <img onClick={()=>Navigate(`/profile?userId=${user._id}`)} className="h-full w-full rounded-full" src={profilePic} />
-              </div>
-              <Dropdown title={"Profile"} items={menuItems} />
+            <div className="pl-1 pr-2.5 py-1 rounded-full border border-transparent text-[13.5px] font-medium text-zinc-200 transition-colors [&_*:has([data-profile-trigger])]:!bg-none [&_*:has([data-profile-trigger])]:!bg-transparent [&_*:has([data-profile-trigger])]:!border-0 [&_*:has([data-profile-trigger])]:!shadow-none [&_*:has([data-profile-trigger])]:!p-0 [&_*:has([data-profile-trigger])]:!text-zinc-200 [&_*:has([data-profile-trigger])]:!font-medium">
+              <Dropdown
+                title={
+                  <span data-profile-trigger className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-zinc-900 ring-1 ring-zinc-700/80 flex items-center justify-center flex-shrink-0 text-zinc-400">
+                      <svg width="15" height="15" strokeWidth="1.85" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </span>
+                    <span>Profile</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-500" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                  </span>
+                }
+                items={menuItems}
+              />
             </div>
           )}
         </div>
 
-        {/* Try Alfaz Pro — compact golden button (mobile top bar) */}
-        <a
-          onClick={()=>setIsPremiumModal(true)}
+        {/* Mobile: Pro, avatar, menu */}
+        <button
+          type="button"
+          onClick={() => setIsPremiumModal(true)}
           aria-label="Try Alfaz Pro"
-          className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold text-black rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 shadow-[0_0_10px_rgba(251,191,36,0.4)] whitespace-nowrap"
+          className="sm:hidden px-2 py-1 text-xs font-medium text-amber-300 hover:text-amber-200 transition-colors"
         >
-          <Crown size={12} strokeWidth={2.5} />
           Pro
-        </a>
+        </button>
 
-        {/* Mobile-only profile avatar (shown next to hamburger when logged in) */}
         {isLoggedIn && (
-          <div className="md:hidden w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-black text-xs font-bold flex-shrink-0 overflow-hidden">
-            <img onClick={()=>Navigate(`/profile?userId=${user._id}`)} className="h-full w-full rounded-full object-cover" src={profilePic} />
-          </div>
+          <button
+            type="button"
+            aria-label="Profile"
+            onClick={() => Navigate(`/profile?userId=${user._id}`)}
+            className="md:hidden w-8 h-8 rounded-full bg-zinc-900 ring-1 ring-zinc-700/80 flex items-center justify-center flex-shrink-0 text-zinc-400"
+          >
+            <svg width="16" height="16" strokeWidth="1.85" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+          </button>
         )}
 
-        {/* Mobile menu toggle */}
         <button
+          type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label="Toggle menu"
-          className="md:hidden p-2 sm:p-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
+          aria-expanded={mobileMenuOpen}
+          className="md:hidden p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-colors flex-shrink-0"
         >
-          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          {mobileMenuOpen ? <X size={20} /> : <svg width="20" height="20" strokeWidth="1.75" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>}
         </button>
       </div>
     </div>
   </div>
 
-  {/* Mobile Menu */}
+  {/* Mobile menu */}
   {mobileMenuOpen && (
-    <div className="md:hidden bg-black/95 backdrop-blur-lg border-t border-white/10">
-      <div className="px-4 py-4 space-y-1">
-        <a href="/kalam" className="block px-4 py-3 text-gray-300 hover:text-amber-300 hover:bg-amber-400/10 rounded-lg transition">
-          Kalam
-        </a>
-        <a href="/DispCommunities" className="block px-4 py-3 text-gray-300 hover:text-amber-300 hover:bg-amber-400/10 rounded-lg transition">
-          Community
-        </a>
-        <a href="/Social" className="block px-4 py-3 text-gray-300 hover:text-amber-300 hover:bg-amber-400/10 rounded-lg transition">
-          Browse
-        </a>
-        <a href="/albumsLive" className="block px-4 py-3 text-gray-300 hover:text-amber-300 hover:bg-amber-400/10 rounded-lg transition">
-          Library
-        </a>
+    <div className="md:hidden bg-[#09090b] border-t border-zinc-800/90">
+      <div className="px-3 py-3 space-y-1">
+        {[
+          ["Kalam", "/kalam"],
+          ["Community", "/DispCommunities"],
+          ["Browse", "/Social"],
+          ["Library", "/albumsLive"],
+        ].map(([label, path]) => (
+          <a
+            key={path}
+            href={path}
+            className={`block px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-zinc-900 transition-colors ${
+              window.location.pathname === path ? "text-zinc-50 bg-zinc-900" : "text-zinc-400 hover:text-zinc-100"
+            }`}
+          >
+            {label}
+          </a>
+        ))}
 
-        {/* Try Alfaz Pro — golden button (mobile menu) */}
-        <a
-          onClick={()=>setIsPremiumModal(true)}
-          className="flex items-center justify-center gap-2 mt-2 px-4 py-3 font-bold text-black rounded-lg bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 shadow-[0_0_14px_rgba(251,191,36,0.35)]"
+        <button
+          type="button"
+          onClick={() => setIsPremiumModal(true)}
+          className="w-full text-left px-3 py-2.5 text-sm font-medium text-amber-300 rounded-lg hover:bg-zinc-900 transition-colors"
         >
-          <Crown size={18} strokeWidth={2.5} />
           Try Alfaz Pro
-        </a>
+        </button>
 
-        <div className="pt-4 mt-2 space-y-2 border-t border-white/10">
+        <div className="pt-3 mt-2 space-y-2 border-t border-zinc-800/90">
           {!isLoggedIn && (
             <>
               <button
-                onClick={() => Navigate('/Signup/Login')}
-                className="w-full px-4 py-3 text-white border border-white/20 rounded-lg hover:bg-white/10 transition"
+                type="button"
+                onClick={() => Navigate("/Signup/Login")}
+                className="w-full px-4 py-2.5 text-sm font-medium text-zinc-300 border border-zinc-800 rounded-lg hover:bg-zinc-900 transition-colors"
               >
                 Login
               </button>
               <button
-                onClick={() => Navigate('/Signup')}
-                className="w-full px-4 py-3 bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 text-black font-semibold rounded-lg"
+                type="button"
+                onClick={() => Navigate("/Signup")}
+                className="w-full px-4 py-2.5 text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950 rounded-lg transition-colors"
               >
                 Sign Up
               </button>
@@ -769,8 +793,19 @@ useEffect(() => {
           )}
 
           {isLoggedIn && (
-            <div className="px-2">
-              <Dropdown title={"Profile"} items={{menuItems,profilePic}} />
+            <div className="px-3 text-sm text-zinc-200 [&_*:has([data-profile-trigger])]:!bg-none [&_*:has([data-profile-trigger])]:!bg-transparent [&_*:has([data-profile-trigger])]:!border-0 [&_*:has([data-profile-trigger])]:!shadow-none [&_*:has([data-profile-trigger])]:!p-0 [&_*:has([data-profile-trigger])]:!text-zinc-200 [&_*:has([data-profile-trigger])]:!font-medium">
+              <Dropdown
+                title={
+                  <span data-profile-trigger className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-full bg-zinc-900 ring-1 ring-zinc-700/80 flex items-center justify-center flex-shrink-0 text-zinc-400">
+                      <svg width="15" height="15" strokeWidth="1.85" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
+                    </span>
+                    <span>Profile</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-500" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+                  </span>
+                }
+                items={{ menuItems, profilePic }}
+              />
             </div>
           )}
         </div>
