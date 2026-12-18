@@ -76,6 +76,13 @@ export default {
         "archival-display": ["Cinzel", "serif"],
         "archival-urdu": ["Noto Nastaliq Urdu", "serif"],
         "archival-sans": ["Plus Jakarta Sans", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+
+        // --- Launch Registration (lr-) ---
+        "lr-display": ['"Cormorant Garamond"', "Georgia", "serif"],
+        "lr-headline": ['"Cormorant Garamond"', "Georgia", "serif"],
+        "lr-title": ['"Inter"', "sans-serif"],
+        "lr-body": ['"Inter"', "sans-serif"],
+        "lr-label": ['"Inter"', "sans-serif"],
       },
 
       boxShadow: {
@@ -113,6 +120,16 @@ export default {
         }
       },
 
+      // --- Launch Registration (lr-) transitions ---
+      transitionDuration: {
+        "lr-state-change": "150ms",
+        "lr-surface-enter": "250ms",
+      },
+      transitionTimingFunction: {
+        "lr-state-change": "ease-out",
+        "lr-surface-enter": "cubic-bezier(0.2, 0, 0, 1)",
+      },
+
       borderRadius: {
         // shadcn radii (CSS-var driven) — kept from original config
         lg: 'var(--radius)',
@@ -133,6 +150,9 @@ export default {
         "ab-lg": "0.25rem",
         "ab-xl": "0.5rem",
         "ab-full": "0.75rem",
+
+        // --- Launch Registration (lr-) ---
+        "lr": "8px",
       },
 
       spacing: {
@@ -167,6 +187,15 @@ export default {
         "ab-space-2xl": "4.5rem",
         "ab-space-sm": "0.5rem",
         "ab-gutter": "1.5rem",
+
+        // --- Launch Registration (lr-) ---
+        "lr-gutter-xs": "4px",
+        "lr-gutter-sm": "8px",
+        "lr-gutter-md": "16px",
+        "lr-gutter-lg": "24px",
+        "lr-gutter-xl": "32px",
+        "lr-section": "48px",
+        "lr-page-margin": "24px",
       },
 
       // ---------------------------------------------------------------------
@@ -220,6 +249,18 @@ export default {
         "ab-headline-lg-mobile": ["30px", { lineHeight: "38px", letterSpacing: "0em", fontWeight: "400" }],
         "ab-label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "500" }],
         "ab-label-caps": ["11px", { lineHeight: "16px", letterSpacing: "0.08em", fontWeight: "600" }],
+
+        // --- Launch Registration (lr-) ---
+        "lr-display-lg": ["56px", { lineHeight: "62px", letterSpacing: "-0.5px", fontWeight: "600" }],
+        "lr-display-lg-mobile": ["32px", { lineHeight: "38px", letterSpacing: "-0.25px", fontWeight: "600" }],
+        "lr-headline-lg": ["36px", { lineHeight: "42px", letterSpacing: "-0.25px", fontWeight: "600" }],
+        "lr-headline-lg-mobile": ["28px", { lineHeight: "34px", letterSpacing: "-0.2px", fontWeight: "600" }],
+        "lr-headline-sm": ["24px", { lineHeight: "30px", letterSpacing: "0px", fontWeight: "600" }],
+        "lr-title-md": ["18px", { lineHeight: "26px", letterSpacing: "0px", fontWeight: "500" }],
+        "lr-body-lg": ["16px", { lineHeight: "26px", letterSpacing: "0px", fontWeight: "400" }],
+        "lr-body-md": ["14px", { lineHeight: "22px", letterSpacing: "0px", fontWeight: "400" }],
+        "lr-label-lg": ["14px", { lineHeight: "20px", letterSpacing: "0.1px", fontWeight: "600" }],
+        "lr-label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.3px", fontWeight: "500" }],
       },
 
       // ---------------------------------------------------------------------
@@ -483,6 +524,21 @@ export default {
         "ab-outline-variant": "#c6c6cc",
         "ab-error": "#ba1a1a",
         "ab-surface-container-low": "#f5f3f0",
+
+        // --- Launch Registration (lr-) ---
+        "lr-saffron": "#F5A021",
+        "lr-primary": "#983224",
+        "lr-on-primary": "#FFFFFF",
+        "lr-primary-container": "#B84A39",
+        "lr-error": "#BA1A1A",
+        "lr-error-container": "#FFDAD6",
+        "lr-on-error-container": "#93000A",
+        "lr-surface": "#FDF9F5",
+        "lr-surface-container-lowest": "#FFFFFF",
+        "lr-surface-container-low": "#F7F3EF",
+        "lr-on-surface": "#1C1C19",
+        "lr-on-surface-variant": "#57423E",
+        "lr-outline-variant": "#DEC0BB",
       },
     }
   },

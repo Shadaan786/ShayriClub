@@ -69,6 +69,7 @@ import HelpCenter from './legal/HelpCenter';
 import AboutUs from './legal/AboutUs';
 import RefundPolicy from './legal/Cancellation&refeunPolicy';
 import ReportContent from './pages/ReportContent';
+import LaunchRegistration from './pages/RegistrationPage';
 
 
 function App() {
@@ -114,67 +115,8 @@ onMessage(messaging, (data) => {
         }, [])
       } */}
 
-      <Route path = '/' element = {<Bg/>}/>
-      {/* <Route path = 'IqbalInfo' element = {<IqbalInfo/>}/>
-      <Route path = 'JaunInfo' element = {<JaunInfo/>}/>
-      <Route path = 'IqbalInfo/Iqbalsher' element = {<Iqbalsher/>}/> */}
-      <Route path = 'Signup' element = {<Signup/>}/>
-      <Route path = 'Signup/Login' element = {<Login/>}/>
-      
-      <Route path = '/Kalam' element = {<Kalam/>}/>
-      <Route path = 'UrKalam' element = {<UrKalam/>}/>
-      <Route path = '/Profile' element = {<UserProfile/>}/>
-      {/* <Route path = '/Streak' element = {<Streak/>}/>
-      <Route path = '/Chat' element = {<GlobalChat/>}/> */}
-      <Route path = '/Search' element = {<Search/>}/>
-      {/* <Route path = '/Communities' element = {<Community/>}/> */}
-      {/* <Route path = '/DispCommunities' element = {<DispCommunities/>}/> */}
-      {/* <Route path = '/CommunityNav' element = {<CommunityNav/>}/>
-      <Route path = '/CommunityProfile' element = {<CommunityProfile/>}/>
-      <Route path='/CommunityChat' element= {<CommunityChat/>}/> */}
-      {/* <Route path='/Try' element= {<Auth/>}/>
-      <Route path='/Try2' element= {<AuthPage/>}/> */}
-      <Route path='/Social' element= {<Social/>}/>
-      {/* <Route path='/Card' element= {<Card/>}/> */}
-      {/* <Route path='/Bg2' element= {<LightRays/>}/> */}
-      <Route path='/Comment' element= {<KalamComment/>}/>
-      <Route path='/ProfileCard' element= {<PoetProfileDashboard/>}/>
-      <Route path='/CreatingAlbums' element= {<CreatingAlbums/>}/>
-      <Route path='/DispAlbums' element= {<DispAlbums/>}/>
-      <Route path='/AlbumCard' element= {<AlbumCard/>}/>
-      <Route path='/Album' element= {<Album/>}/>
-      <Route path='/trying' element= {<Trying/>}/>
-      <Route path='/mic' element= {<MicTesting/>}/>
-      <Route path='/kplayer' element= {<KalamPlayer/>}/>
-      <Route path='/albumsLive' element= {<AlbumsLive/>}/>
-      <Route path='/NewKalam' element= {<NewKalam/>}/>
-      <Route path='/Kotw' element= {<KalamOfTheWeek/>}/>
-      <Route path='/verification' element= {<OtpVerification/>}/>
-      <Route path='/savedKalams' element= {<SavedKalams/>}/>
-      <Route path='/userKalams' element= {<ProfileKalams/>}/>
-      <Route path='/albums' element= {<ExploreAlbums/>}/>
-      <Route path='/authors' element= {<Authors/>}/>
-      <Route path='/play' element= {<Player/>}/>
-      <Route path='/PrivacyPolicy' element= {<PrivacyPolicy/>}/>
-      <Route path='/termsofservices' element= {<TermsOfServices/>}/>
-      <Route path='/cookiepolicy' element= {<CookiePolicy/>}/>
-      <Route path='/communityguidelines' element= {<CommunityGuidelines/>}/>
-      <Route path='/spaces' element= {<CommunitySPaces/>}/>
-      <Route path='/settings/*' element= {<SystemSettings/>}/>
-      <Route path='/settings/privacy/export' element= {<DataExport/>}/>
-      <Route path='/settings/privacy/blockedUsers' element= {<BlockedUsers/>}/>
-      <Route path='/settings/support/suggestimprovement' element= {<KalamSuggestPage/>}/>
-      <Route path='/settings/support/reportproblem' element= {<ReportProblem/>}/>
-      <Route path='/forgot_password' element= {<ForgotPassword/>}/>
-      <Route path='/otp_verification' element= {<ResetOtpVerification/>}/>
-      <Route path='/reset_password' element= {<ResetPassword/>}/>
-      <Route path='/404' element= {<Error404/>}/>
-      <Route path='/500' element= {<ServerError500/>}/>
-      <Route path='/403' element= {<TooManyRequests/>}/>
-      <Route path='/helpcenter' element= {<HelpCenter/>}/>
-      <Route path='/aboutus' element= {<AboutUs/>}/>
-      <Route path='/cancellation&refundpolicy' element= {<RefundPolicy/>}/>
-      <Route path='/settings/support/reportcontent' element= {<ReportContent/>}/>
+    
+      <Route path='/' element= {<LaunchRegistration/>}/>
 
       {/* <ContextProvider>
         <Kalam/>
