@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axiosInstance from "../api/axiosInstance"; // <-- adjust path if needed
+import axiosInstance from "../Apis/axiosInstance"; // <-- adjust path if needed
 import logo from "../../public/logo2.svg";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
