@@ -25,7 +25,7 @@ import axios from "axios";
 // Automatically detect environment
 const API_URL = import.meta.env.MODE === 'development' 
   ? "http://localhost:9000"  // Local development
-  : "https://alfaz.live"; // Production
+  : "https://https://shayribackend-ff04.onrender.com"; // Production
 
 console.log('Current mode:', import.meta.env.MODE);
 console.log('API_URL being used:', API_URL);
