@@ -21,6 +21,7 @@ export const ModalContextprovider = ({children})=>{
     const [commentUserId, setCommentUserId] = useState("");
     const [postCommentId, setPostCommentId] = useState("");
     const [commentText, setCommentText] = useState("");
+    const [notificationMenuPosition, setNotificationMenuPosition] = useState({ top: 0, right: 0});
 
     return(
     <ModalContext.Provider value = {{
@@ -58,7 +59,9 @@ export const ModalContextprovider = ({children})=>{
         postCommentId,
         setPostCommentId,
         commentText,
-        setCommentText
+        setCommentText,
+        notificationMenuPosition,
+        setNotificationMenuPosition
         }}>
         {children}
     </ModalContext.Provider>

@@ -1543,6 +1543,7 @@ export const Social = () => {
   const {isKalamMenuOpen, setIsKalamMenuOpen, menuPosition, kalamId} = useContext(ModalContext)
   const [isConfirmReportKalamOpen, setIsConfirmReportKalamOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [mobilePanel, setMobilePanel] = useState(null); // null | "menu" | "search"
 
   // Add once near the top of the file (or in a shared hooks file)
 const useIsMobile = (breakpoint = 640) => {
@@ -2235,6 +2236,42 @@ const FlagIcon = ({ className }) => (
           .s-tabs-row { padding-left: 16px !important; padding-right: 16px !important; justify-content: flex-start !important; }
           .s-tab-btn { padding: 12px 14px !important; font-size: 12px !important; }
         }
+
+        /* ── Navbar: mobile + mid screens ── */
+        .s-nav-toggle {
+          display: none; width: 40px; height: 40px; flex-shrink: 0;
+          align-items: center; justify-content: center;
+          background: transparent; border: 1px solid rgba(78,70,57,0.5);
+          border-radius: 8px; color: #e9c176; cursor: pointer;
+        }
+        .s-nav-panel {
+          position: absolute; top: 100%; left: 0; right: 0;
+          padding: 12px 16px; background: #0d0414;
+          border-bottom: 1px solid rgba(78,70,57,0.3);
+        }
+        .s-nav-panel input {
+          flex: 1; min-width: 0; padding: 10px 12px; font-size: 16px; outline: none;
+          background: #1a1c1c; color: #e2e2e2; border-bottom: 1px solid #e9c176;
+        }
+        .s-nav-panel > a, .s-nav-panel > button:not(.s-nav-toggle) {
+          display: block; width: 100%; text-align: left; padding: 14px 8px;
+          font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+          letter-spacing: 0.1em; text-transform: uppercase; color: #d1c5b4;
+        }
+        .s-nav-panel > button.active { color: #e9c176; font-weight: 700; }
+
+        @media (max-width: 1279px) {
+          .s-nav-links, .s-nav-search { display: none !important; }
+          .s-nav-toggle { display: flex; }
+          .s-nav-right { grid-column: 3; }
+        }
+        @media (min-width: 1280px) {
+          .s-nav-panel { display: none !important; }
+        }
+        @media (max-width: 480px) {
+          .s-top-nav > div:first-child { column-gap: 8px !important; }
+          .s-nav-right { gap: 8px !important; }
+        }
       `}</style>
 
       {/* ── Top Nav — full width, FIXED so it stays on screen while scrolling ── */}
@@ -2346,7 +2383,15 @@ const FlagIcon = ({ className }) => (
         </div>
 
         {/* Right: search + publish + avatar */}
-        <div className="flex items-center gap-6" style={{ justifySelf: "end" }}>
+        <div className="s-nav-right flex items-center gap-6" style={{ justifySelf: "end" }}>
+          <button
+            type="button"
+            className="s-nav-toggle"
+            onClick={() => setMobilePanel(mobilePanel === "search" ? null : "search")}
+            aria-label="Toggle search"
+          >
+            <span className="material-symbols-outlined">search</span>
+          </button>
           <div className="s-nav-search relative hidden lg:flex items-center">
       {/* <span
         className="material-symbols-outlined absolute left-3"
@@ -2429,8 +2474,40 @@ const FlagIcon = ({ className }) => (
               <img onClick={() => Navigate(`/profile?userId=${uid}`)} className="h-full rounded-full" src={profilePic} alt="" />
             </div>
           </div>
+          <button
+            type="button"
+            className="s-nav-toggle"
+            onClick={() => setMobilePanel(mobilePanel === "menu" ? null : "menu")}
+            aria-label="Toggle menu"
+          >
+            <span className="material-symbols-outlined">{mobilePanel === "menu" ? "close" : "menu"}</span>
+          </button>
         </div>
       </div>
+
+      {mobilePanel === "search" && (
+        <div className="s-nav-panel flex items-center gap-2">
+          <input
+            autoFocus
+            type="text"
+            value={searchQuery}
+            placeholder="Search archive..."
+            onChange={(e) => { setSearchQuery(e.target.value); setIsSearch(true); (e.target.value.trim() === "") ? handle() : null }}
+          />
+          <button type="button" className="s-nav-toggle" onClick={searchKalams} aria-label="Search">
+            <span className="material-symbols-outlined">search</span>
+          </button>
+        </div>
+      )}
+
+      {mobilePanel === "menu" && (
+        <div className="s-nav-panel">
+          <a href="/kalam">Kalam</a>
+          <button onClick={() => Navigate('/spaces')}>Community</button>
+          <button className="active" onClick={() => setMobilePanel(null)}>Browse</button>
+          <button onClick={() => Navigate('/albumsLive')}>Library</button>
+        </div>
+      )}
       </nav>
 
       <div

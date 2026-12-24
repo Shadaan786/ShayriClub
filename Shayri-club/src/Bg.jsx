@@ -15,6 +15,8 @@ import Dropdown from "./pages/components/Dropdown";
 import { Crown } from "lucide-react";
 import LiveReleaseSection from "./pages/components/LiveReleaseSection";
 import avtar from '../public/avatar.png'
+import NotificationPanel from "./pages/components/NotificationPanel";
+import { ModalContext } from "./pages/Contexts/ModalContext";
 
 // Placeholder components - replace with your actual imports
 const CanvasStars = () => (
@@ -348,6 +350,8 @@ const [isActiveNotification, setIsActiveNotification] = useState(false);
 const [isPremiumModal, setIsPremiumModal] = useState(true);
 const [isWarningOpen, setIsWarningOpen]=useState(true);
 
+const {notificationMenuPosition, setNotificationMenuPosition} = useContext(ModalContext);
+
   const handleLogOut=()=>{
 
     getFCMToken()
@@ -527,6 +531,10 @@ useEffect(() => {
 
   const handleNotificationSeen=(notificationId)=>{
 
+    setNotifications((prev) =>
+      prev.map((n) => (n._id === notificationId ? { ...n, isSeen: true } : n))
+    );
+
     axiosInstance
     .post('/api/notificationStatus',{
       notificationId: notificationId
@@ -659,12 +667,15 @@ useEffect(() => {
         {isLoggedIn && (
           <button
             type="button"
-            onClick={() => setNotificationOpened(true)}
+            onClick={(e) => {setNotificationOpened(true); 
+              const rect = e.currentTarget.getBoundingClientRect();
+              setNotificationMenuPosition({ top: rect.bottom + 6, right: window.innerWidth - rect.right});
+            }}
             aria-label="Notifications"
             className="relative p-2 rounded-lg text-zinc-400 hover:text-zinc-100 transition-colors"
           >
             <svg width="18" height="18" strokeWidth="1.75" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg>
-            {isActiveNotification && (
+            {notifications?.some((n) => !n.isSeen) && (
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-[#09090b]" />
             )}
           </button>
@@ -814,6 +825,29 @@ useEffect(() => {
   )}
 </nav>
 
+{/* Notification panel, anchored under the bell */}
+{isLoggedIn && notificationOpened && notificationMenuPosition && (
+  <>
+  <div className="fixed inset-0 z-[55]" onClick={() => setNotificationOpened(false)} aria-hidden="true" />
+  <div
+    className="fixed z-[60]"
+    style={{
+      top: notificationMenuPosition.top,
+      // on phones, pin near the edge so the panel doesn't spill off the left
+      right: window.innerWidth < 640 ? 8 : notificationMenuPosition.right,
+    }}
+  >
+    <NotificationPanel
+      notifications={notifications}
+      onSelect={(item) => Navigate(item.toNavigate)}
+      onMarkSeen={handleNotificationSeen}
+      onClose={() => setNotificationOpened(false)}
+      onViewAll={() => Navigate("/notifications")}
+    />
+  </div>
+  </>
+)}
+
         {/* // ─── ADD THIS SECTION COMPONENT (insert just before the existing <section className="pt-32 pb-20"> Hero) ─── */}
 
 {/* ── Full-Screen Horizontal Scroll Feature Hero ── */}
@@ -863,7 +897,7 @@ useEffect(() => {
         }}
       >
         {/* ── Slide 1: Kalam Creation Palette ── */}
-       <div
+  <div
   className="relative flex-shrink-0 w-full h-screen snap-start flex items-center justify-center overflow-hidden bg-[#07080a] text-[#EAE6DF]"
   style={{ contentVisibility: 'auto', contain: 'layout style paint' }}
 >
@@ -939,12 +973,26 @@ useEffect(() => {
         become direct items of the outer flex container and can be reordered independently
         of the visual column. At lg it becomes a normal flex column again, exactly as before. */}
     <div className="contents lg:flex lg:flex-col lg:gap-6 lg:w-full lg:flex-[0_0_50%] lg:max-w-[540px]">
-      <div className="order-1 lg:order-none space-y-2 lg:space-y-3">
-        <h1 className="text-xl sm:text-2xl lg:text-5xl xl:text-[54px] leading-[1.15] sm:leading-[1.08] lg:leading-[1.08] kalam1-serif tracking-tight text-white">
+      <div className="order-1 lg:order-none w-full text-center lg:text-left space-y-2.5 lg:space-y-3">
+        {/* Mobile heading */}
+        <h1 className="lg:hidden text-[28px] sm:text-4xl leading-[1.15] kalam1-serif tracking-tight text-white max-w-[320px] sm:max-w-md mx-auto">
+          Customize your kalams with the{' '}
+          <span className="italic text-[#E6CA65]">Master Kalam Palette</span>
+        </h1>
+
+        {/* Desktop heading */}
+        <h1 className="hidden lg:block lg:text-5xl xl:text-[54px] leading-[1.15] sm:leading-[1.08] lg:leading-[1.08] kalam1-serif tracking-tight text-white">
           Sculpt your thoughts into{' '}
           <span className="italic font-normal text-[#E6CA65] kalam1-serif">visual poetry</span>.
         </h1>
-        <p className="text-xs sm:text-sm lg:text-lg text-[#9D988E] font-light leading-relaxed max-w-xl line-clamp-2 lg:line-clamp-none">
+
+        {/* Mobile only */}
+        <p className="lg:hidden text-[13px] sm:text-sm text-[#9D988E] font-light leading-relaxed max-w-[300px] sm:max-w-md mx-auto">
+          Classical poetic meter meets modern typography and mood palettes.
+        </p>
+
+        {/* Desktop only */}
+        <p className="hidden lg:block lg:text-lg text-[#9D988E] font-light leading-relaxed max-w-xl">
           The <strong className="text-white/90 font-medium">Kalam Creation Palette</strong> unites
           traditional poetic meter (
           <span className="kalam1-serif italic text-[#F3E5AB]">Ghazal, Nazm, Rubaiyat</span>) with
@@ -995,7 +1043,7 @@ useEffect(() => {
       </div>
 
       {/* Action CTAs */}
-      <div className="order-3 lg:order-none flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-1 lg:gap-4 lg:pt-2">
+      <div className="order-3 lg:order-none mt-3 lg:mt-0 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 pt-1 lg:gap-4 lg:pt-2">
         <button className="px-5 py-2.5 lg:px-7 lg:py-3.5 rounded-lg bg-[#E6CA65] hover:bg-[#F3E5AB] text-[#07080a] font-medium text-sm transition-all duration-200 shadow-[0_0_24px_rgba(212,175,55,0.22)] flex items-center justify-center gap-2.5 group">
           <span>Launch Kalam Studio</span>
           <svg
@@ -1032,7 +1080,7 @@ useEffect(() => {
     {/* RIGHT: auto-scrolling screenshot with glassmorphism, tilt, glow & badges.
         order-2 puts it between the text and the CTA row on mobile; lg:order-none
         restores normal document order (i.e. plain second column) on desktop. */}
-    <div className="order-2 lg:order-none w-full lg:flex-1 flex items-center justify-center lg:h-full py-1 sm:py-2 lg:py-4 relative">
+    <div className="order-2 lg:order-none mt-3 lg:mt-0 w-full lg:flex-1 flex items-center justify-center lg:h-full py-1 sm:py-2 lg:py-4 relative">
       {/* Tilt wrapper */}
       <div className="relative z-10 w-full max-w-[240px] sm:max-w-[320px] lg:w-auto lg:max-w-none" style={{ transform: 'rotate(2deg)' }}>
         {/* Glassmorphism card — with tighter glowing near-white border */}
@@ -1046,7 +1094,7 @@ useEffect(() => {
           }}
         >
           {/* Inner rounded clip for the scroll */}
-          <div className="relative overflow-hidden rounded-xl max-h-[40vh] sm:max-h-[26vh] lg:max-h-[588px]">
+          <div className="relative overflow-hidden rounded-xl max-h-[34vh] sm:max-h-[26vh] lg:max-h-[588px]">
             {/* Fade top */}
             <div
               className="absolute top-0 left-0 right-0 h-16 z-10 pointer-events-none"
@@ -1074,491 +1122,273 @@ useEffect(() => {
 </div>
  
         {/* ── Slide 2: Kalam of the Week (Archival Folio) ── */}
-        <div
-          className="relative flex-shrink-0 w-full h-screen snap-start flex items-center justify-center overflow-hidden bg-[#0B0806] text-[#F5EDE0]"
+      <div
+          className="relative flex-shrink-0 w-full h-screen snap-start flex items-center justify-center overflow-hidden bg-[#0B0806] text-[#F5EDE0] antialiased"
           style={{ contentVisibility: 'auto', contain: 'layout style paint' }}
         >
           <style>{`
-            @keyframes kotw-manuscriptFloat {
-              0%, 100% {
-                transform: translateY(0px) rotate(0deg) scale(1);
-                box-shadow: 0 28px 70px -15px rgba(0, 0, 0, 0.95), 0 0 50px -10px rgba(212, 163, 89, 0.12), inset 0 1px 0 rgba(229, 192, 123, 0.18);
-              }
-              50% {
-                transform: translateY(-16px) rotate(0.4deg) scale(1.008);
-                box-shadow: 0 42px 90px -10px rgba(0, 0, 0, 0.98), 0 0 75px 0px rgba(212, 163, 89, 0.22), inset 0 1px 0 rgba(229, 192, 123, 0.28);
-              }
-            }
-            .kotw-floating-folio {
-              animation: kotw-manuscriptFloat 7s ease-in-out infinite;
-              will-change: transform;
-            }
+            @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Lato:wght@400;700&display=swap');
+
+            .kotw-serif { font-family: 'Cormorant Garamond', serif; }
+            .kotw-cinzel { font-family: 'Cinzel', serif; }
+            .kotw-lato { font-family: 'Lato', sans-serif; }
+
             .kotw-parchment-glow {
               background: radial-gradient(circle at 50% 30%, rgba(212, 163, 89, 0.14) 0%, rgba(35, 25, 18, 0) 70%);
             }
-            @keyframes kotw-acousticWave {
-              0%, 100% { height: 26%; opacity: 0.55; }
-              50% { height: 95%; opacity: 0.98; }
+            .kotw-dot-texture {
+              background-image: radial-gradient(#d4a359 0.75px, transparent 0.75px);
+              background-size: 24px 24px;
             }
-            .kotw-wave-reed {
-              animation: kotw-acousticWave 1.9s ease-in-out infinite;
-              transform-origin: bottom;
+            .kotw-artwork-frame {
+              box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(250, 243, 223, 0.14);
             }
-            .kotw-deckle-inset {
-              box-shadow: inset 0 0 20px rgba(11, 8, 6, 0.7), inset 0 0 3px rgba(212, 163, 89, 0.35);
+            @keyframes kotw-floatPlate {
+              0%, 100% { transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+              25% { transform: perspective(1100px) translate3d(3px, -7px, 8px) rotateX(1.6deg) rotateY(-1.8deg) rotateZ(0.4deg); }
+              55% { transform: perspective(1100px) translate3d(-2px, -12px, 12px) rotateX(-1.2deg) rotateY(1.4deg) rotateZ(-0.35deg); }
+              80% { transform: perspective(1100px) translate3d(-3px, -5px, 6px) rotateX(1deg) rotateY(1.8deg) rotateZ(0.25deg); }
             }
-            @keyframes kotw-spotlightBeam {
-              0%, 100% { opacity: 0.65; }
-              50% { opacity: 0.95; }
+            @keyframes kotw-floatShadow {
+              0%, 100% { opacity: 0.62; transform: translateX(-50%) scale(1, 1); }
+              55% { opacity: 0.34; transform: translateX(-51%) scale(0.9, 0.88); }
             }
-            .kotw-animate-spotlight-beam {
-              animation: kotw-spotlightBeam 4.5s ease-in-out infinite;
+            .kotw-float-plate {
+              animation: kotw-floatPlate 8.5s ease-in-out infinite;
+              transform-style: preserve-3d;
+              will-change: transform;
             }
-            @keyframes kotw-auraHalo {
-              0%, 100% { opacity: 0.6; transform: scale(1); }
-              50% { opacity: 0.9; transform: scale(1.04); }
+            .kotw-float-shadow {
+              background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.78) 0%, transparent 72%);
+              transform: translateX(-50%);
+              animation: kotw-floatShadow 8.5s ease-in-out infinite;
+              will-change: transform, opacity;
             }
-            .kotw-animate-aura-halo {
-              animation: kotw-auraHalo 5s ease-in-out infinite;
-            }
-            @keyframes kotw-moteFloat {
-              0% { opacity: 0; transform: translateY(0px); }
-              20% { opacity: 0.9; }
-              80% { opacity: 0.6; }
-              100% { opacity: 0; transform: translateY(-40px); }
-            }
-            .kotw-mote-1 { animation: kotw-moteFloat 4.2s ease-in-out infinite 0.2s; }
-            .kotw-mote-2 { animation: kotw-moteFloat 3.6s ease-in-out infinite 1.1s; }
-            .kotw-mote-3 { animation: kotw-moteFloat 4.8s ease-in-out infinite 0.6s; }
-            .kotw-mote-4 { animation: kotw-moteFloat 3.9s ease-in-out infinite 1.6s; }
-            .kotw-mote-5 { animation: kotw-moteFloat 4.5s ease-in-out infinite 2.1s; }
             @media (prefers-reduced-motion: reduce) {
-              .kotw-floating-folio, .kotw-wave-reed, .kotw-animate-spotlight-beam,
-              .kotw-animate-aura-halo, .kotw-mote-1, .kotw-mote-2, .kotw-mote-3,
-              .kotw-mote-4, .kotw-mote-5 { animation: none !important; }
+              .kotw-float-plate, .kotw-float-shadow { animation: none !important; }
             }
           `}</style>
- 
-          {/* Background Warm Vignette & Antique Paper Glow */}
-          <div className="absolute inset-0 pointer-events-none kotw-parchment-glow opacity-80 z-0"></div>
-          <div className="absolute inset-0 pointer-events-none opacity-20 bg-[radial-gradient(#d4a359_0.75px,transparent_0.75px)] [background-size:24px_24px] z-0"></div>
- 
-          <main className="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-14 items-center relative z-10 px-5 sm:px-10 lg:px-14 py-4 sm:py-6 lg:py-0">
-            {/* LEFT COLUMN: on mobile this becomes `contents` so its children can be reordered
-                relative to the visual column on the right; at lg it's a normal flex column again. */}
-            <div className="contents lg:flex lg:flex-col lg:justify-center lg:space-y-7 lg:col-span-5 lg:pr-3">
-              {/* Wax Seal & Archival Epigraph Badge */}
-              {/* <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-[#18120D]/90 border border-[#4F3D30]/80 shadow-[inset_0_1px_2px_rgba(255,255,255,0.05),0_4px_12px_rgba(0,0,0,0.5)] w-fit">
-                <span className="relative flex h-3 w-3 items-center justify-center">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D4A359] opacity-40"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-gradient-to-br from-[#E5C07B] via-[#C89547] to-[#754F1F] shadow-sm border border-[#FAF3DF]/30"></span>
+
+          {/* Background Warm Vignette & Antique Paper Dot Texture */}
+          <div className="absolute inset-0 pointer-events-none kotw-parchment-glow opacity-80 z-0" aria-hidden="true"></div>
+          <div className="absolute inset-0 pointer-events-none kotw-dot-texture opacity-20 z-0" aria-hidden="true"></div>
+
+          <main className="relative z-10 w-full max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center px-6 py-4 lg:px-8 lg:py-12">
+            {/* LEFT COLUMN: Editorial Introduction & Actions */}
+            <section className="lg:col-span-6 flex flex-col gap-4 lg:gap-6">
+              <div className="flex flex-col gap-2 lg:gap-4">
+                <span className="kotw-cinzel text-[12px] leading-4 tracking-[2.8px] font-semibold uppercase text-[#D4A359]">
+                  Kalam of the Week
                 </span>
-                <span className="text-[10.5px] font-cinzel tracking-[0.22em] text-[#D4A359] uppercase font-semibold">
-                  FOLIO ARCHIVE • ISSUE NO. 48
-                </span>
-                <span className="h-3 w-[1px] bg-[#4D3313]"></span>
-                <span className="text-[10px] font-mono text-[#A89480] tracking-wider">ANNO 2026</span>
-              </div> */}
- 
-              {/* Main Headline */}
-              <div className="order-1 lg:order-none space-y-2 sm:space-y-3 lg:space-y-3.5">
-                <h1 className="text-xl sm:text-3xl lg:text-[62px] leading-[1.1] sm:leading-[1.04] lg:leading-[1.04] font-serif font-light tracking-tight text-[#FAF6EF]">
-                  <span className="block text-[12px] sm:text-[14px] font-cinzel font-medium tracking-[0.28em] text-[#D4A359]/90 uppercase mb-2">
-                    Weekly Literary Laurel
-                  </span>
-                  <span className="block font-serif text-[#F5EDE0] tracking-normal">Honoring the</span>
-                  <span
-                    className="italic block font-serif font-normal py-0.5"
-                    style={{
-                      background: 'linear-gradient(135deg, #FDE68A 0%, #E5C07B 35%, #D4A359 65%, #9B6E32 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}
-                  >
-                    verse that moved
-                  </span>
-                  <span className="inline-block relative text-[#FAF6EF] font-serif">
-                    thousands<span className="text-[#D4A359] font-serif">.</span>
-                  </span>
+
+                <h1 className="kotw-serif font-normal text-[32px] leading-[36px] tracking-[-0.25px] lg:text-[60px] lg:leading-[64px] lg:tracking-[-0.5px] text-[#F5EDE0] [text-wrap:balance]">
+                  The verse that <em className="italic font-normal text-[#D4A359]">moved everyone</em> this week.
                 </h1>
-                <p className="text-xs sm:text-sm lg:text-[17px] text-[#C2B29F] font-body leading-relaxed pt-1 font-normal max-w-lg line-clamp-2 lg:line-clamp-none">
-                  Every week, the community gathers to listen, cherish, and resonate with verses across the guild.
-                  The kalam that touches the most souls—championed by listeners, repeated plays, and heartfelt
-                  community likes—takes center stage as{' '}
-                  <span className="text-[#FAF6EF] italic font-serif">Kalam of the Week</span>.
+
+                <p className="kotw-lato text-[14px] leading-[22px] lg:text-[17px] lg:leading-[28px] text-[#C2B29F] max-w-prose [text-wrap:pretty]">
+                  Every week, we spotlight one kalam that resonated deeply with listeners—celebrated through plays, saves, and hearts across the community.
                 </p>
               </div>
- 
-              {/* Archival Criterion Tablets — hidden on mobile to keep the slide to one screen */}
-              <div className="hidden lg:grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 pt-1">
-                <div className="p-4 rounded-xl bg-[#140E0A]/95 border border-[#3D2F24] hover:border-[#754F1F] transition-colors relative group shadow-lg shadow-black/40">
-                  <div className="flex items-center gap-2.5 text-[#D4A359] text-[11px] font-cinzel tracking-[0.14em] font-semibold">
-                    <svg className="w-4 h-4 text-[#D4A359]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.6"
-                      />
-                    </svg>
-                    COMMUNITY RESONANCE
-                  </div>
-                  <p className="text-[13px] text-[#A89684] font-body mt-2 leading-snug">
-                    Crowned by over 50,000+ weekly listens, genuine community appreciations, and repeated shares
-                    across the literary circle.
-                  </p>
-                  <div className="absolute bottom-1 right-2 text-[18px] text-[#2A2017] pointer-events-none font-serif select-none">
-                    ❦
-                  </div>
-                </div>
- 
-                <div className="p-4 rounded-xl bg-[#140E0A]/95 border border-[#3D2F24] hover:border-[#754F1F] transition-colors relative group shadow-lg shadow-black/40">
-                  <div className="flex items-center gap-2.5 text-[#D4A359] text-[11px] font-cinzel tracking-[0.14em] font-semibold">
-                    <svg className="w-4 h-4 text-[#D4A359]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="1.6"
-                      />
-                    </svg>
-                    ARCHIVAL IMMORTALITY
-                  </div>
-                  <p className="text-[13px] text-[#A89684] font-body mt-2 leading-snug">
-                    Pressed into the Gold Vault Anthology with bespoke cover art and FLAC master.
-                  </p>
-                  <div className="absolute bottom-1 right-2 text-[18px] text-[#2A2017] pointer-events-none font-serif select-none">
-                    ❦
-                  </div>
-                </div>
-              </div>
- 
+
               {/* CTA Row */}
-              <div className="order-3 lg:order-none flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 pt-1 lg:gap-3 lg:pt-2">
-                <button className="px-4 py-2 lg:px-6 lg:py-3.5 rounded-xl bg-gradient-to-r from-[#D4A359] via-[#E2B774] to-[#C89547] hover:from-[#E2B774] hover:to-[#D4A359] active:scale-[0.98] text-[#140E0A] font-cinzel font-bold text-xs tracking-wider transition-all duration-200 shadow-[0_8px_20px_rgba(200,149,71,0.25),inset_0_1px_1px_rgba(255,255,255,0.4)] flex items-center justify-center gap-2.5 group border border-[#FAF3DF]/40">
-                  <span>Read &amp; Listen to Laureate</span>
-                  <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" />
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 lg:gap-4 lg:pt-1">
+                <button
+                  type="button"
+                  className="kotw-cinzel inline-flex items-center justify-center gap-2.5 h-11 lg:h-12 px-6 rounded-[12px] bg-[#D4A359] text-[#140E0A] text-[13px] tracking-[1.2px] font-bold hover:bg-[#DEC29D] active:scale-95 transition-colors duration-[180ms] ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
+                >
+                  <span>Read &amp; Listen Now</span>
+                  <svg className="w-[17px] h-[17px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 12h16m0 0l-7-7m7 7l-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
                   </svg>
                 </button>
-                <button className="px-3 py-2 lg:px-5 lg:py-3.5 rounded-xl bg-[#1A120D] hover:bg-[#231912] border border-[#4F3D30] hover:border-[#9B6E32] text-[#D9CEBE] hover:text-[#FAF6EF] font-body text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2.5 shadow-sm">
-                  <span>Past Laureates Archive</span>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-[#2A2017] text-[#D4A359] border border-[#3D2F24]">47</span>
+
+                <button
+                  type="button"
+                  className="kotw-lato inline-flex items-center justify-center gap-2.5 h-11 lg:h-12 px-5 rounded-[12px] bg-[#120D09] border border-[#35271C] text-[#F5EDE0] text-[14px] hover:border-[#754F1F] hover:bg-[#18120D] transition-colors duration-[180ms] ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
+                >
+                  <span>Past Favorites</span>
+                  <span className="text-[12px] leading-4 text-[#D4A359] tabular-nums px-2 py-0.5 rounded-[6px] bg-[#18120D] border border-[#35271C]">
+                    47
+                  </span>
                 </button>
               </div>
- 
-              {/* Calligraphic Seal Footnote / Scholar Council — hidden on mobile */}
-              <div className="hidden lg:flex items-center gap-3.5 pt-3 border-t border-[#2E2219]">
-                <div className="flex -space-x-2 shrink-0">
-                  <div className="w-7 h-7 rounded-full bg-[#1F1610] border border-[#754F1F] flex items-center justify-center text-[12px] font-serif text-[#D4A359] shadow-inner">غ</div>
-                  <div className="w-7 h-7 rounded-full bg-[#18110C] border border-[#754F1F] flex items-center justify-center text-[12px] font-serif text-[#D4A359] shadow-inner">ف</div>
-                  <div className="w-7 h-7 rounded-full bg-[#120D09] border border-[#754F1F] flex items-center justify-center text-[12px] font-serif text-[#D4A359] shadow-inner">ق</div>
+
+              {/* Listener Footnote */}
+              <div className="hidden lg:flex items-center gap-4 pt-4 border-t border-[#35271C]">
+                <div className="flex -space-x-2 shrink-0" aria-hidden="true">
+                  <span className="kotw-serif w-7 h-7 rounded-full bg-[#18120D] border border-[#35271C] flex items-center justify-center text-[12px] text-[#D4A359]">غ</span>
+                  <span className="kotw-serif w-7 h-7 rounded-full bg-[#120D09] border border-[#35271C] flex items-center justify-center text-[12px] text-[#D4A359]">ف</span>
+                  <span className="kotw-serif w-7 h-7 rounded-full bg-[#18120D] border border-[#35271C] flex items-center justify-center text-[12px] text-[#D4A359]">ق</span>
                 </div>
-                <p className="text-xs text-[#9E8B78] font-mono tracking-wide">
-                  Celebrated across listener circles &amp; community heart metrics this week.
+                <p className="kotw-lato text-[12px] leading-4 tracking-[0.3px] text-[#9E8B78]">
+                  Loved by 38.4k weekly listeners with 12.6k community hearts.
                 </p>
               </div>
-            </div>
- 
-            {/* RIGHT COLUMN: THE FLOATING "KALAM OF THE WEEK" SHOWCASE ARTIFACT.
-                order-2 puts it between the headline and the CTA row on mobile;
-                lg:order-none restores its normal position as the second grid column on desktop. */}
-            <div className="order-2 lg:order-none lg:col-span-7 flex justify-center">
-              <div className="w-full max-w-[280px] sm:max-w-[420px] lg:max-w-[680px] kotw-floating-folio rounded-2xl bg-gradient-to-b from-[#18120D] via-[#140E0A] to-[#100B08] border border-[#4A382A] shadow-2xl relative overflow-hidden backdrop-blur-md">
-                {/* Ambient Warm Amber Top Light */}
-                <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[420px] h-36 bg-[#D4A359]/15 blur-3xl pointer-events-none rounded-full"></div>
- 
-                {/* Archival Portfolio Header */}
-                <div className="px-2 sm:px-3 lg:px-6 py-1.5 sm:py-2 lg:py-3.5 border-b border-[#35271C] bg-[#120D09]/95 flex flex-wrap items-center justify-between gap-2 relative">
-                  <div className="flex items-center gap-3">
-                    <div className="hidden sm:flex items-center text-[#D4A359]/70 select-none text-xs font-serif tracking-widest">
-                      <span>✦</span>
-                      <span className="mx-1 text-[#4F3D30]">——</span>
-                      <span>✦</span>
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-cinzel text-[#D9C5A8] tracking-[0.2em] uppercase font-medium">
-                      KALAM OF THE WEEK
-                    </span>
+            </section>
+
+            {/* RIGHT COLUMN: Editorial Magazine Plate */}
+            <section className="lg:col-span-6 flex justify-center lg:justify-end">
+              {/* Width also follows screen height so the slide fits on one screen */}
+              <div className="relative w-full max-w-[min(400px,40vh)] lg:max-w-[min(400px,65vh)]">
+                <a
+                  href="#laureate"
+                  className="group kotw-float-plate relative z-10 w-full flex flex-col gap-2 lg:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4A359]"
+                >
+                  <div className="aspect-square w-full overflow-hidden border border-[#35271C] group-hover:border-[#754F1F] bg-[#18120D] kotw-artwork-frame transition-colors duration-[180ms] ease-out">
+                    <img
+                      src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgQFF5IJ9MScvLdL3gXSyLdXB-RhNGOgYdCKDRntTVkGfpl52dPbBoWo60DUdPncTFi-CDVC1cqnajuHE87xcB57RMZuazvYJTBBTUx3Iy5diy5VCM8MqAar5NqpdGAVVLVp4hHpS_jpiAhfriwQBkO94LMMc8vgFXbQfpYvGzP9J5O4ZKWFG0E1hqTDWE8YxHxKpUCnwfKhkLZ9H-vQL4ECoMNMb4kuRT5N5xYSzF-0yfHafzj7ZjJgrBCSwbjbQ7SbQ"
+                      alt="Original Parchment Manuscript — Shikayat by Arif Karimi"
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-[280ms] ease-[cubic-bezier(0.2,0,0,1)] group-hover:scale-[1.015]"
+                    />
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <span className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded bg-[#261A0E] border border-[#9B6E32]/70 text-[#FAF3DF] text-[11px] font-cinzel font-semibold shadow-inner">
-                      <span className="text-[#D4A359]">★</span>
-                      LAUREATE CHOICE
-                    </span>
-                    <span className="hidden sm:inline text-[11px] font-mono text-[#8C7A68]">WEEK 36 • 2026</span>
-                  </div>
-                </div>
- 
-                {/* Main Featured Work Body */}
-                <div className="p-2 sm:p-3 md:p-4 lg:p-7 space-y-2 sm:space-y-3 lg:space-y-6">
-                  <div className="flex flex-col items-center justify-center relative">
-                    {/* Volumetric Overhead Spotlight & Atmospheric Ray System */}
-                    <div className="absolute -top-16 left-1/2 -translate-x-1/2 w-full max-w-[560px] h-[300px] sm:h-[440px] pointer-events-none z-10 overflow-visible">
-                      <div
-                        className="kotw-animate-spotlight-beam absolute -top-4 left-1/2 w-[340px] sm:w-[420px] h-[360px] opacity-80 mix-blend-screen"
-                        style={{
-                          background:
-                            'conic-gradient(from 162deg at 50% 0%, transparent 0deg, rgba(250, 243, 223, 0.38) 12deg, rgba(212, 163, 89, 0.45) 18deg, rgba(212, 163, 89, 0.2) 28deg, transparent 36deg)',
-                          filter: 'blur(10px)',
-                        }}
-                      ></div>
- 
-                      <div
-                        className="kotw-animate-spotlight-beam absolute -top-6 left-1/2 w-[280px] h-[320px] opacity-60 mix-blend-screen"
-                        style={{
-                          background: 'linear-gradient(115deg, rgba(245, 222, 154, 0.32) 0%, rgba(212, 163, 89, 0.12) 50%, transparent 80%)',
-                          filter: 'blur(8px)',
-                          transform: 'translateX(-65%)',
-                        }}
-                      ></div>
- 
-                      <div
-                        className="kotw-animate-spotlight-beam absolute -top-6 left-1/2 w-[280px] h-[320px] opacity-60 mix-blend-screen"
-                        style={{
-                          background: 'linear-gradient(245deg, rgba(245, 222, 154, 0.32) 0%, rgba(212, 163, 89, 0.12) 50%, transparent 80%)',
-                          filter: 'blur(8px)',
-                          transform: 'translateX(-35%)',
-                        }}
-                      ></div>
- 
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-48 h-20 rounded-full opacity-90 mix-blend-color-dodge blur-xl bg-[radial-gradient(ellipse_at_center,#FAF3DF_0%,#D4A359_45%,transparent_75%)]"></div>
- 
-                      <div className="absolute inset-0 select-none">
-                        <span className="kotw-mote-1 absolute top-20 left-[42%] w-1.5 h-1.5 rounded-full bg-[#FAF3DF] shadow-[0_0_6px_#FAF3DF] opacity-0"></span>
-                        <span className="kotw-mote-2 absolute top-28 left-[54%] w-1 h-1 rounded-full bg-[#E5C07B] shadow-[0_0_4px_#D4A359] opacity-0"></span>
-                        <span className="kotw-mote-3 absolute top-36 left-[36%] w-1 h-1 rounded-full bg-[#FAF3DF] shadow-[0_0_5px_#FAF3DF] opacity-0"></span>
-                        <span className="kotw-mote-4 absolute top-44 left-[60%] w-1.5 h-1.5 rounded-full bg-[#D4A359] shadow-[0_0_5px_#C89547] opacity-0"></span>
-                        <span className="kotw-mote-5 absolute top-52 left-[48%] w-1 h-1 rounded-full bg-[#FAF3DF] shadow-[0_0_4px_#FAF3DF] opacity-0"></span>
-                      </div>
+
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center justify-between gap-2 text-[12px] leading-4 text-[#9E8B78] tabular-nums">
+                      <span className="kotw-cinzel uppercase">Week 36 · 2026</span>
+                      <span className="kotw-lato">38.4k listens</span>
                     </div>
- 
-                    {/* Ethereal Multi-Tier Golden Halo Aura Behind Manuscript Vitrine */}
-                    <div className="absolute top-[58%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-88 lg:w-[440px] h-72 sm:h-88 lg:h-[440px] pointer-events-none -z-10">
-                      <div className="kotw-animate-aura-halo absolute inset-0 rounded-full bg-[radial-gradient(circle,#D4A359_0%,rgba(200,149,71,0.28)_42%,rgba(77,51,19,0.08)_65%,transparent_75%)] blur-3xl opacity-75"></div>
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 sm:w-64 lg:w-80 h-56 sm:h-64 lg:h-80 rounded-full bg-[radial-gradient(circle,#FAF3DF_0%,#E5C07B_30%,#D4A359_55%,transparent_75%)] blur-2xl opacity-45 mix-blend-screen"></div>
-                      <div className="absolute top-[18%] left-1/2 -translate-x-1/2 w-56 h-12 rounded-full bg-[#FAF3DF]/35 blur-lg mix-blend-overlay"></div>
-                    </div>
- 
-                    {/* Laureate Header & Metadata */}
-                    <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-2 sm:mb-3 lg:mb-5 border-b border-[#2D2015] pb-2 sm:pb-2.5 lg:pb-3.5">
+
+                    <div className="flex items-center justify-between gap-4">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          {/* <span className="px-2.5 py-0.5 rounded text-[10px] font-cinzel tracking-wider uppercase bg-[#231A12] text-[#D4A359] border border-[#4F3D30]">
-                            Nazm • Shikwa-o-Shikayat
-                          </span> */}
-                          {/* <span className="text-[11px] font-mono text-[#8C7A68]">Meter: Bahr-e-Hazaj</span> */}
-                        </div>
-                        <div className="flex flex-wrap items-baseline gap-2 sm:gap-3">
-                          <h2 className="text-base sm:text-xl lg:text-3xl font-serif font-bold text-[#FAF6EF] tracking-tight">Shikayat</h2>
-                          <span className="text-sm font-serif italic text-[#D4A359]">by Arif Karimi</span>
-                          <span className="text-[11px] text-[#7A6958] font-mono hidden sm:inline">• Modern Classical</span>
-                        </div>
+                        <h2 className="kotw-serif font-semibold text-[24px] leading-[30px] lg:text-[32px] lg:leading-[38px] text-[#F5EDE0] group-hover:text-[#D4A359] transition-colors duration-[180ms]">
+                          Shikayat
+                        </h2>
+                        <p className="kotw-serif italic font-medium text-[20px] leading-[26px] text-[#D4A359]">Arif Karimi</p>
                       </div>
-                
-                    </div>
- 
-                    {/* Grand Spotlight Manuscript Centerpiece Display */}
-                    <div className="relative group max-w-[130px] sm:max-w-[200px] lg:max-w-[370px] w-full my-1">
-                      <div className="absolute -top-2 -left-2 w-4 h-4 border-t-2 border-l-2 border-[#D4A359] z-20 pointer-events-none"></div>
-                      <div className="absolute -top-2 -right-2 w-4 h-4 border-t-2 border-r-2 border-[#D4A359] z-20 pointer-events-none"></div>
-                      <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-2 border-l-2 border-[#D4A359] z-20 pointer-events-none"></div>
-                      <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-2 border-r-2 border-[#D4A359] z-20 pointer-events-none"></div>
- 
-                      <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 w-4/5 h-6 bg-black/80 blur-lg rounded-full pointer-events-none"></div>
- 
-                      <div className="p-2 sm:p-2.5 rounded-2xl bg-gradient-to-b from-[#382B1F] via-[#231A12] to-[#140E0A] border-2 border-[#754F1F] shadow-[0_20px_50px_rgba(0,0,0,0.9),0_0_40px_rgba(212,163,89,0.18)] transition-transform duration-700 group-hover:scale-[1.015]">
-                        <div className="aspect-square rounded-xl overflow-hidden border border-[#D4A359]/50 shadow-inner relative bg-[#1B130D]">
-                          <img
-                            alt="Original Parchment Manuscript - Shikayat by Arif Karimi"
-                            className="w-full h-full object-cover sepia-[0.12] contrast-[1.02] duration-700 transition-transform group-hover:scale-105"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgQFF5IJ9MScvLdL3gXSyLdXB-RhNGOgYdCKDRntTVkGfpl52dPbBoWo60DUdPncTFi-CDVC1cqnajuHE87xcB57RMZuazvYJTBBTUx3Iy5diy5VCM8MqAar5NqpdGAVVLVp4hHpS_jpiAhfriwQBkO94LMMc8vgFXbQfpYvGzP9J5O4ZKWFG0E1hqTDWE8YxHxKpUCnwfKhkLZ9H-vQL4ECoMNMb4kuRT5N5xYSzF-0yfHafzj7ZjJgrBCSwbjbQ7SbQ"
-                            loading="lazy"
-                          />
-                          <div className="absolute inset-0 kotw-deckle-inset pointer-events-none"></div>
-                        </div>
-                      </div>
-                    </div>
- 
-                    {/* Prominent Community Call to Action strip */}
-                    <div className="w-full flex flex-wrap items-center justify-between gap-2 pt-2 mt-1 lg:pt-4 lg:mt-2 border-t border-[#2D2015] text-[10px] sm:text-[10.5px] font-mono tracking-wider text-[#A89480]">
-                      <div className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#D4A359] shadow-[0_0_4px_#D4A359]"></span>
-                        {/* <span className="font-cinzel text-[#D9C5A8] tracking-[0.2em] uppercase font-medium">
-                          ARCHIVED IN VAULT // REKHTA &amp; ALF GUILD
-                        </span> */}
-                              <div className="flex items-center gap-2">
-                        <div className="text-right font-mono text-xs">
-                          <span className="text-[#9E8B78] text-[10px] block font-cinzel tracking-widest">WEEKLY LISTENS</span>
-                          <span className="text-[#FAF6EF] font-bold text-sm">38.4k</span>
-                        </div>
-                        <div className="h-6 w-[1px] bg-[#35271C] mx-1"></div>
-                        <div className="text-right font-mono text-xs">
-                          <span className="text-[#9E8B78] text-[10px] block font-cinzel tracking-widest">HEARTS</span>
-                          <span className="text-[#D4A359] font-bold text-sm tracking-wide">12.6k ♥</span>
-                        </div>
-                      </div>
-                      </div>
-                      <div className="hidden sm:flex items-center gap-1.5 text-[#D4A359]/90 font-cinzel text-[10px] tracking-[0.14em] px-2.5 py-0.5 rounded bg-[#1A120D] border border-[#3D2F24]">
-                        <span className="text-[#D4A359]">★</span>
-                        <span>CURATED SELECTION • WEEK 36</span>
-                      </div>
+
+                      <span className="kotw-lato inline-flex items-center gap-1.5 text-[14px] text-[#C2B29F] group-hover:text-[#D4A359] transition-colors duration-[180ms] shrink-0">
+                        <span>Listen</span>
+                        <svg className="w-[17px] h-[17px] transition-transform duration-[180ms] group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M4 12h16m0 0l-7-7m7 7l-7 7" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+                        </svg>
+                      </span>
                     </div>
                   </div>
-                </div>
+                </a>
+
+                {/* Subtle Ground Shadow for Floating Depth */}
+                <div className="kotw-float-shadow absolute -bottom-6 left-1/2 w-3/4 h-5 blur-md pointer-events-none z-0" aria-hidden="true"></div>
               </div>
-            </div>
+            </section>
           </main>
         </div>
  
         {/* ── Slide 3: Archival Press & Studio (Poetry & Spoken Sound Archives) ── */}
-        <div
-          className="relative flex-shrink-0 w-full h-screen snap-start flex items-center justify-center overflow-hidden bg-[#0b0d13] text-[#ded7c8] font-archival-sans"
+       <div
+          className="archival-slide-root relative flex-shrink-0 w-full h-screen snap-start flex items-start sm:items-center justify-center overflow-hidden bg-[#0b0d13] text-[#ded7c8] font-archival-sans"
           style={{ contentVisibility: 'auto', contain: 'layout style paint' }}
         >
-          {/* Scoped styles for this slide only — class names are prefixed with "archival-" so
-              nothing here can collide with the rest of the app's global CSS. */}
+          {/* Scoped styles for this slide only */}
           <style>{`
             @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Cinzel:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap');
- 
-            .archival-slide { position: relative; }
- 
+
             .archival-vinyl-sleeve {
               position: relative;
-              box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
-              transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+              box-shadow: 0 16px 36px -12px rgba(0,0,0,0.7), 0 2px 6px rgba(0,0,0,0.4);
+              transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s cubic-bezier(0.2,0.8,0.2,1);
               will-change: transform;
             }
             .archival-vinyl-sleeve::before {
-              content: '';
-              position: absolute;
-              top: 0; bottom: 0; left: 0;
-              width: 6px;
+              content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 6px;
               background: linear-gradient(90deg, rgba(255,255,255,0.18) 0%, rgba(0,0,0,0.4) 40%, rgba(255,255,255,0.06) 80%, transparent 100%);
-              z-index: 15;
-              pointer-events: none;
+              z-index: 15; pointer-events: none;
             }
             .archival-vinyl-sleeve::after {
-              content: '';
-              position: absolute;
-              inset: 0;
-              border-radius: inherit;
-              box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
-              pointer-events: none;
-              z-index: 14;
+              content: ''; position: absolute; inset: 0; border-radius: inherit;
+              box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.6);
+              pointer-events: none; z-index: 14;
             }
-            .archival-vinyl-sleeve:hover,
-            .archival-craft-sleeve:hover {
+            .archival-vinyl-sleeve:hover, .archival-craft-sleeve:hover {
               transform: translateY(-12px) scale(1.025) !important;
-              box-shadow: 0 24px 44px -10px rgba(0, 0, 0, 0.9), 0 0 20px rgba(212, 175, 55, 0.1) !important;
-              z-index: 20;
-              animation-play-state: paused;
+              box-shadow: 0 24px 44px -10px rgba(0,0,0,0.9), 0 0 20px rgba(212,175,55,0.1) !important;
+              z-index: 20; animation-play-state: paused;
             }
- 
             .archival-craft-sleeve {
               position: relative;
-              background: radial-gradient(circle at 30% 20%, rgba(36, 42, 54, 0.75) 0%, rgba(17, 20, 27, 0.95) 100%);
-              box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-              transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+              background: radial-gradient(circle at 30% 20%, rgba(36,42,54,0.75) 0%, rgba(17,20,27,0.95) 100%);
+              box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+              transition: transform 0.4s cubic-bezier(0.2,0.8,0.2,1), box-shadow 0.4s cubic-bezier(0.2,0.8,0.2,1);
               will-change: transform;
             }
- 
             @keyframes archival-float-whole-showcase {
-              0%, 100% { transform: translateY(0px); box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 45px -10px rgba(212, 163, 89, 0.05); }
-              50% { transform: translateY(-12px); box-shadow: 0 38px 80px -15px rgba(0, 0, 0, 0.85), 0 0 65px -5px rgba(212, 163, 89, 0.09); }
+              0%, 100% { transform: translateY(0); box-shadow: 0 25px 60px -15px rgba(0,0,0,0.7), 0 0 45px -10px rgba(212,163,89,0.05); }
+              50% { transform: translateY(-12px); box-shadow: 0 38px 80px -15px rgba(0,0,0,0.85), 0 0 65px -5px rgba(212,163,89,0.09); }
             }
-            .archival-animate-showcase-float {
-              animation: archival-float-whole-showcase 7.5s ease-in-out infinite;
-              will-change: transform, box-shadow;
-            }
- 
-            @keyframes archival-float-1 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-8px) rotate(-0.4deg); } }
-            @keyframes archival-float-2 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(0.5deg); } }
-            @keyframes archival-float-3 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-7px) rotate(-0.5deg); } }
-            @keyframes archival-float-4 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-9px) rotate(0.4deg); } }
-            @keyframes archival-float-5 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-7px) rotate(-0.3deg); } }
-            @keyframes archival-float-6 { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-6px) rotate(0.6deg); } }
- 
+            .archival-animate-showcase-float { animation: archival-float-whole-showcase 7.5s ease-in-out infinite; will-change: transform, box-shadow; }
+
+            @keyframes archival-float-1 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-8px) rotate(-0.4deg); } }
+            @keyframes archival-float-2 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(0.5deg); } }
+            @keyframes archival-float-3 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(-0.5deg); } }
+            @keyframes archival-float-4 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(0.4deg); } }
+            @keyframes archival-float-5 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-7px) rotate(-0.3deg); } }
+            @keyframes archival-float-6 { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6px) rotate(0.6deg); } }
             .archival-animate-float-1 { animation: archival-float-1 5.4s ease-in-out infinite 0s; }
             .archival-animate-float-2 { animation: archival-float-2 6.2s ease-in-out infinite 0.7s; }
             .archival-animate-float-3 { animation: archival-float-3 5.8s ease-in-out infinite 1.4s; }
             .archival-animate-float-4 { animation: archival-float-4 6.6s ease-in-out infinite 0.3s; }
             .archival-animate-float-5 { animation: archival-float-5 5.2s ease-in-out infinite 1.1s; }
             .archival-animate-float-6 { animation: archival-float-6 6.8s ease-in-out infinite 1.8s; }
- 
+
             @keyframes archival-amber-glow {
-              0%, 100% { box-shadow: 0 0 0 0 rgba(223, 183, 88, 0.4), 0 0 8px 1px rgba(223, 183, 88, 0.3); opacity: 0.9; }
-              50% { box-shadow: 0 0 0 4px rgba(223, 183, 88, 0.15), 0 0 14px 3px rgba(223, 183, 88, 0.55); opacity: 1; }
+              0%, 100% { box-shadow: 0 0 0 0 rgba(223,183,88,0.4), 0 0 8px 1px rgba(223,183,88,0.3); opacity: 0.9; }
+              50% { box-shadow: 0 0 0 4px rgba(223,183,88,0.15), 0 0 14px 3px rgba(223,183,88,0.55); opacity: 1; }
             }
             .archival-pulse-amber { animation: archival-amber-glow 3.2s ease-in-out infinite; }
- 
-            .archival-bg-noise {
-              background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-              background-size: 20px 20px;
-            }
- 
+            .archival-bg-noise { background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 20px 20px; }
+
             @keyframes archival-hifi-eq { 0%, 100% { height: 4px; } 50% { height: 18px; } }
             .archival-eq-1 { animation: archival-hifi-eq 1.4s ease-in-out infinite 0.1s; }
             .archival-eq-2 { animation: archival-hifi-eq 1.1s ease-in-out infinite 0.4s; }
             .archival-eq-3 { animation: archival-hifi-eq 1.6s ease-in-out infinite 0.2s; }
             .archival-eq-4 { animation: archival-hifi-eq 1.2s ease-in-out infinite 0.5s; }
             .archival-eq-5 { animation: archival-hifi-eq 1.5s ease-in-out infinite 0.3s; }
- 
+
+            /* Tall phones only: taller sleeves use up the spare height */
+            @media (max-width: 639px) and (min-height: 760px) {
+              .archival-slide-root .archival-sleeve { aspect-ratio: 3 / 4; }
+            }
+
             @media (prefers-reduced-motion: reduce) {
-              .archival-animate-showcase-float,
-              .archival-animate-float-1, .archival-animate-float-2, .archival-animate-float-3,
-              .archival-animate-float-4, .archival-animate-float-5, .archival-animate-float-6,
-              .archival-pulse-amber,
-              .archival-eq-1, .archival-eq-2, .archival-eq-3, .archival-eq-4, .archival-eq-5 {
-                animation: none !important;
-              }
+              .archival-animate-showcase-float, [class*="archival-animate-float-"],
+              .archival-pulse-amber, [class*="archival-eq-"] { animation: none !important; }
               .archival-vinyl-sleeve, .archival-craft-sleeve { transition: none !important; }
             }
           `}</style>
- 
-          {/* Subtle tactile editorial background: Charcoal, deeply muted sepia & vignette */}
+
+          {/* Background */}
           <div className="absolute inset-0 bg-[#0b0d13] pointer-events-none">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_10%,rgba(38,32,26,0.45)_0%,transparent_75%)]"></div>
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_75%,rgba(26,30,42,0.5)_0%,transparent_60%)]"></div>
             <div className="absolute inset-0 archival-bg-noise opacity-40"></div>
             <div className="absolute inset-0 border-b border-white/[0.06] pointer-events-none"></div>
           </div>
- 
-          {/* Main content */}
-          <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 lg:py-12">
+
+          <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-4 sm:py-6 lg:py-12">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-14 items-center">
-              {/* Left Column: on mobile this becomes `contents` so its children can be reordered
-                  relative to the visual column on the right; at lg it's a normal block column again. */}
               <div className="contents lg:block lg:text-left lg:space-y-7 lg:col-span-5">
-                {/* <div className="inline-flex items-center gap-2.5 px-3 py-1 rounded-sm bg-[#161a22] border border-white/10 text-[11px] tracking-[0.16em] uppercase font-mono text-[#eed188]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#dfb758]"></span>
-                  <span>Archival Press &amp; Studio</span>
-                  <span className="text-white/20">|</span>
-                  <span className="text-[#aba69a] font-archival-sans lowercase font-normal tracking-normal text-xs">series no. 04</span>
-                </div> */}
- 
-                <div className="order-1 lg:order-none space-y-2 sm:space-y-3 lg:space-y-4">
-                  <h1 className="font-archival-serif text-xl sm:text-3xl lg:text-6xl text-[#fbfaf8] leading-[1.15] sm:leading-[1.08] lg:leading-[1.08] tracking-tight font-normal">
+                <div className="order-1 lg:order-none space-y-2 sm:space-y-3 lg:space-y-4 sm:text-center lg:text-left">
+                  <h1 className="font-archival-serif text-[28px] sm:text-4xl lg:text-6xl text-[#fbfaf8] leading-[1.15] sm:leading-[1.08] lg:leading-[1.08] tracking-tight font-normal">
                     Turn your verses into <br />
                     <span className="italic font-normal text-[#dfb758] pr-1">living records.</span>
                   </h1>
-                  <p className="text-[#a6a094] text-xs sm:text-sm lg:text-lg font-light leading-relaxed max-w-md pt-1 line-clamp-2 lg:line-clamp-none">
+                  <p className="text-[#a6a094] text-[13px] sm:text-base lg:text-lg font-light leading-relaxed max-w-md sm:mx-auto lg:mx-0 pt-1 line-clamp-3 sm:line-clamp-none">
                     Compose physical-grade sleeve artwork, master spoken ghazals and nazms with synchronized acoustic backing, and press bespoke anthologies ready for the world.
                   </p>
                 </div>
- 
-                <div className="order-3 lg:order-none pt-1 lg:pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 lg:gap-3.5">
-                  <button className="px-4 py-2 lg:px-6 lg:py-3.5 rounded-sm bg-[#ece7de] hover:bg-white text-[#0f1117] font-medium text-xs tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2.5 shadow-lg shadow-black/40 cursor-pointer">
+
+                <div className="order-3 lg:order-none pt-1 lg:pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center sm:justify-center lg:justify-start gap-2 lg:gap-3.5">
+                  <button className="px-4 py-3 sm:py-2.5 lg:px-6 lg:py-3.5 rounded-sm bg-[#ece7de] hover:bg-white text-[#0f1117] font-medium text-xs tracking-wider uppercase transition-all duration-200 flex items-center justify-center gap-2.5 shadow-lg shadow-black/40 cursor-pointer">
                     <span className="font-semibold">Create New Anthology</span>
                     <svg className="w-3.5 h-3.5 text-[#0f1117]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path d="M14 5l7 7m0 0l-7 7m7-7H3" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"></path>
                     </svg>
                   </button>
-                  <button className="px-3 py-2 lg:px-5 lg:py-3.5 rounded-sm bg-transparent hover:bg-white/[0.04] border border-white/20 hover:border-white/40 text-[#ded7c8] text-xs tracking-wider uppercase font-medium transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+                  <button className="px-3 py-3 sm:py-2.5 lg:px-5 lg:py-3.5 rounded-sm bg-transparent hover:bg-white/[0.04] border border-white/20 hover:border-white/40 text-[#ded7c8] text-xs tracking-wider uppercase font-medium transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
                     <span>Browse Press Catalog</span>
                   </button>
                 </div>
- 
-                {/* Credit strip — hidden on mobile to keep the slide to one screen */}
+
                 <div className="hidden lg:flex pt-6 border-t border-white/[0.08] items-center gap-4">
                   <div className="flex -space-x-1.5 overflow-hidden flex-shrink-0">
                     <div className="w-7 h-7 rounded-full ring-1 ring-[#0b0d13] bg-[#242a36] text-[#dfb758] flex items-center justify-center font-archival-serif text-[11px] font-semibold">ف</div>
@@ -1570,13 +1400,10 @@ useEffect(() => {
                   </div>
                 </div>
               </div>
- 
-              {/* Right Column: Curated Physical Vinyl & Anthology Rack.
-                  order-2 puts it between the headline and the CTA row on mobile;
-                  lg:order-none restores it as the normal second grid column on desktop. */}
-              <div className="order-2 lg:order-none lg:col-span-7">
+
+              {/* Right column: width is limited by screen height on mid screens */}
+              <div className="order-2 lg:order-none lg:col-span-7 w-full mx-auto sm:max-w-[max(460px,min(640px,calc((100vh-360px)*1.4)))] lg:max-w-none">
                 <div className="rounded-lg bg-[#12151d]/90 border border-[#222734] p-2 sm:p-3 lg:p-7 shadow-2xl backdrop-blur-md archival-animate-showcase-float">
-                  {/* Curator Header Bar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 lg:pb-4 lg:mb-5 border-b border-white/[0.07] text-xs">
                     <div className="flex items-center gap-2 sm:gap-3">
                       <span className="w-2 h-2 rounded-full bg-[#dfb758] archival-pulse-amber"></span>
@@ -1588,109 +1415,54 @@ useEffect(() => {
                       <span>33⅓ RPM STEREO</span>
                     </div>
                   </div>
- 
-                  {/* Physical Vinyl Jacket Rack — only 3 sleeves show on mobile so the row stays to one screen; all 6 remain on desktop */}
+
+                  {/* All 6 sleeves on every screen size */}
                   <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4 mb-2 lg:mb-5">
-                    {/* Sleeve 1: Ishq-e-Khamoosh */}
-                    <div className="archival-vinyl-sleeve archival-animate-float-1 group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative">
-                      <img alt="Ishq-e-Khamoosh" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://picsum.photos/seed/ishq-e-khamoosh/600/600" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-2.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#eed188] bg-black/60 px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-081</span>
-                          <span className="text-[9px] text-white/80 font-mono">Vol. 01</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-white/70 block font-archival-serif italic">عشقِ خاموش</span>
-                          <h3 className="font-archival-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">Ishq-e-Khamoosh</h3>
-                          <span className="text-[9px] text-[#dfb758] font-mono tracking-tight mt-0.5 block">8 Verses • Mastered</span>
-                        </div>
-                      </div>
-                    </div>
- 
-                    {/* Sleeve 2: Aatish-e-Junoon */}
-                    <div className="archival-vinyl-sleeve archival-animate-float-2 group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative">
-                      <img alt="Motivation and Fire" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://picsum.photos/seed/aatish-e-junoon/600/600" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-2.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#eed188] bg-black/60 px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-082</span>
-                          <span className="text-[9px] text-white/80 font-mono">Vol. 02</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-white/70 block font-archival-serif italic">آتشِ جنوں</span>
-                          <h3 className="font-archival-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">Aatish-e-Junoon</h3>
-                          <span className="text-[9px] text-[#e8c374] font-mono tracking-tight mt-0.5 block">14 Verses • Press Draft</span>
+                    {[
+                      ['ishq-e-khamoosh', 'Ishq-e-Khamoosh', 'عشقِ خاموش', 'Ishq-e-Khamoosh', '8 Verses', 'Mastered', 'text-[#dfb758]'],
+                      ['aatish-e-junoon', 'Aatish-e-Junoon', 'آتشِ جنوں', 'Motivation and Fire', '14 Verses', 'Press Draft', 'text-[#e8c374]'],
+                      ['sadaa-e-kohsaar', 'Sadaa-e-Kohsaar', 'صدائے کہسار', 'Aurora Echoes', '11 Verses', 'Pressed', 'text-[#a0d9b4]'],
+                      ['city-of-echoes', 'City of Echoes', 'شبِ تنہائی', 'City of Echoes', '6 Verses', 'Vinyl Master', 'text-[#c4b5fd]'],
+                      ['khizaan-ke-phool', 'Khizaan Ke Phool', 'خزاں کے پھول', 'Memories Poems of Autumn', '19 Verses', 'Complete', 'text-[#dfb758]'],
+                    ].map(([seed, title, urdu, alt, verses, status, color], i) => (
+                      <div key={seed} className={`archival-sleeve archival-vinyl-sleeve archival-animate-float-${i + 1} group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative`}>
+                        <img alt={alt} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src={`https://picsum.photos/seed/${seed}/600/600`} loading="lazy" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-1.5 sm:p-2.5 flex flex-col justify-between">
+                          <div className="flex items-center justify-between">
+                            <span className="font-mono text-[8px] sm:text-[9px] text-[#eed188] bg-black/60 px-1 sm:px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-08{i + 1}</span>
+                            <span className="hidden sm:inline text-[9px] text-white/80 font-mono">Vol. 0{i + 1}</span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-white/70 block font-archival-serif italic">{urdu}</span>
+                            <h3 className="font-archival-serif text-[11px] leading-tight sm:text-sm sm:leading-5 font-semibold text-white sm:tracking-wide truncate">{title}</h3>
+                            <span className={`text-[8px] sm:text-[9px] ${color} font-mono tracking-tight mt-0.5 block`}>
+                              {verses}<span className="hidden sm:inline"> • {status}</span>
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
- 
-                    {/* Sleeve 3: Sadaa-e-Kohsaar */}
-                    <div className="archival-vinyl-sleeve archival-animate-float-3 group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative">
-                      <img alt="Aurora Echoes" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://picsum.photos/seed/sadaa-e-kohsaar/600/600" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-2.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#eed188] bg-black/60 px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-083</span>
-                          <span className="text-[9px] text-white/80 font-mono">Vol. 03</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-white/70 block font-archival-serif italic">صدائے کہسار</span>
-                          <h3 className="font-archival-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">Sadaa-e-Kohsaar</h3>
-                          <span className="text-[9px] text-[#a0d9b4] font-mono tracking-tight mt-0.5 block">11 Verses • Pressed</span>
-                        </div>
-                      </div>
-                    </div>
- 
-                    {/* Sleeve 4: City of Echoes — hidden on mobile, shown from lg (part of 3x2 desktop grid) */}
-                    <div className="hidden lg:block archival-vinyl-sleeve archival-animate-float-4 group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative">
-                      <img alt="City of Echoes" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://picsum.photos/seed/city-of-echoes/600/600" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-2.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#eed188] bg-black/60 px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-084</span>
-                          <span className="text-[9px] text-white/80 font-mono">Vol. 04</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-white/70 block font-archival-serif italic">شبِ تنہائی</span>
-                          <h3 className="font-archival-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">City of Echoes</h3>
-                          <span className="text-[9px] text-[#c4b5fd] font-mono tracking-tight mt-0.5 block">6 Verses • Vinyl Master</span>
-                        </div>
-                      </div>
-                    </div>
- 
-                    {/* Sleeve 5: Khizaan Ke Phool — hidden on mobile, shown from lg */}
-                    <div className="hidden lg:block archival-vinyl-sleeve archival-animate-float-5 group rounded-sm overflow-hidden aspect-square bg-[#161a22] cursor-pointer border border-white/10 relative">
-                      <img alt="Memories Poems of Autumn" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://picsum.photos/seed/khizaan-ke-phool/600/600" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30 p-2.5 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <span className="font-mono text-[9px] text-[#eed188] bg-black/60 px-1.5 py-0.5 rounded-xs uppercase tracking-wider">ALF-085</span>
-                          <span className="text-[9px] text-white/80 font-mono">Vol. 05</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-white/70 block font-archival-serif italic">خزاں کے پھول</span>
-                          <h3 className="font-archival-serif text-xs sm:text-sm font-semibold text-white tracking-wide truncate">Khizaan Ke Phool</h3>
-                          <span className="text-[9px] text-[#dfb758] font-mono tracking-tight mt-0.5 block">19 Verses • Complete</span>
-                        </div>
-                      </div>
-                    </div>
- 
-                    {/* Sleeve 6: Blank Archival Kraft Sleeve (+ PRESS NEW ALBUM) — hidden on mobile, shown from lg */}
-                    <div className="hidden lg:flex archival-craft-sleeve archival-animate-float-6 flex-col justify-between items-center text-center rounded-sm border border-dashed border-white/20 hover:border-[#dfb758]/80 aspect-square p-3 cursor-pointer hover:bg-[#181d27] group">
-                      <div className="w-full flex justify-between items-center text-[9px] font-mono text-[#8c887b]">
+                    ))}
+
+                    {/* Sleeve 6: blank kraft sleeve */}
+                    <div className="archival-sleeve flex archival-craft-sleeve archival-animate-float-6 flex-col justify-between items-center text-center rounded-sm border border-dashed border-white/20 hover:border-[#dfb758]/80 aspect-square p-1.5 sm:p-3 cursor-pointer hover:bg-[#181d27] group">
+                      <div className="w-full flex justify-between items-center text-[8px] sm:text-[9px] font-mono text-[#8c887b]">
                         <span>NEW PRESS</span>
-                        <span>VOL. 06</span>
+                        <span className="hidden sm:inline">VOL. 06</span>
                       </div>
                       <div className="flex flex-col items-center">
-                        <div className="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-[#eed188] mb-2 group-hover:border-[#dfb758] group-hover:scale-105 transition-all">
+                        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full border border-white/20 flex items-center justify-center text-[#eed188] mb-1 sm:mb-2 group-hover:border-[#dfb758] group-hover:scale-105 transition-all">
                           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M12 4v16m8-8H4" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.75"></path>
                           </svg>
                         </div>
-                        <h4 className="font-archival-serif text-xs sm:text-sm text-[#f5f2eb] font-medium tracking-wide">Press New Album</h4>
-                        <p className="text-[10px] text-[#8c887b] mt-0.5 font-light">Custom sleeve &amp; verses</p>
+                        <h4 className="font-archival-serif text-[11px] leading-tight sm:text-sm sm:leading-5 text-[#f5f2eb] font-medium tracking-wide">Press New Album</h4>
+                        <p className="hidden sm:block text-[10px] text-[#8c887b] mt-0.5 font-light">Custom sleeve &amp; verses</p>
                       </div>
-                      <span className="text-[9px] font-mono text-[#eed188]/75 tracking-wider uppercase">Unbound Master</span>
+                      <span className="text-[8px] sm:text-[9px] font-mono text-[#eed188]/75 tracking-wider uppercase">Unbound<span className="hidden sm:inline"> Master</span></span>
                     </div>
                   </div>
- 
-                  {/* Bespoke Master Audio Playback Dock */}
+
+                  {/* Playback dock */}
                   <div className="rounded-sm bg-[#0c0e14] border border-white/[0.08] p-2 lg:p-3 flex items-center justify-between gap-3 sm:gap-4">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="relative w-10 h-10 rounded-sm overflow-hidden flex-shrink-0 border border-white/15">
@@ -1704,15 +1476,11 @@ useEffect(() => {
                         <p className="hidden sm:block text-[11px] text-[#8c887b] truncate font-light mt-0.5">Track 04: Raqs-e-Khayal — Spoken recitative with acoustic Tanpura</p>
                       </div>
                     </div>
- 
                     <div className="hidden sm:flex items-center gap-1 h-5 px-2.5 py-1 bg-black/40 rounded-sm border border-white/5">
-                      <span className="w-0.5 bg-[#dfb758] rounded-full archival-eq-1"></span>
-                      <span className="w-0.5 bg-[#eed188] rounded-full archival-eq-2"></span>
-                      <span className="w-0.5 bg-[#dfb758] rounded-full archival-eq-3"></span>
-                      <span className="w-0.5 bg-[#eed188] rounded-full archival-eq-4"></span>
-                      <span className="w-0.5 bg-[#dfb758] rounded-full archival-eq-5"></span>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <span key={n} className={`w-0.5 rounded-full archival-eq-${n} ${n % 2 ? 'bg-[#dfb758]' : 'bg-[#eed188]'}`}></span>
+                      ))}
                     </div>
- 
                     <div className="flex items-center gap-3 flex-shrink-0">
                       <span className="hidden md:inline-block font-mono text-[11px] text-[#8c887b]">-02:24</span>
                       <button aria-label="Play or Pause" className="w-8 h-8 rounded-full bg-[#ece7de] hover:bg-white text-[#0f1117] flex items-center justify-center transition-colors shadow-sm">
@@ -1778,104 +1546,6 @@ useEffect(() => {
           
           </div>
         </section> */}
-<MyVerticallyCenteredModal isOpen={notificationOpened} onClose={() => setNotificationOpened(false)}>
-  <div
-    className="rounded-none sm:rounded-xl w-full h-full sm:h-auto sm:max-w-md sm:max-h-[80vh] flex flex-col overflow-hidden border border-[#f59e0b]/15 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
-    style={{
-      background: "rgba(29,13,33,0.45)",
-      backdropFilter: "blur(32px)",
-      WebkitBackdropFilter: "blur(32px)",
-      paddingTop: "env(safe-area-inset-top, 0px)",
-      paddingBottom: "env(safe-area-inset-bottom, 0px)",
-    }}
-  >
-
-    {/* Header */}
-    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#f59e0b]/15 relative flex-shrink-0">
-      <div className="flex justify-between items-center mb-1">
-        <h2 className="flex items-center gap-2 sm:gap-3 text-[#f4daf7] text-lg sm:text-xl font-semibold tracking-wide">
-          Notifications
-          {/* {notifications.length > 0 && (
-            <span className="bg-[#f59e0b]/10 text-[#ffc174] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#f59e0b]/20">
-              {notifications.length} NEW
-            </span>
-          )} */}
-        </h2>
-        <button
-          onClick={() => setNotificationOpened(false)}
-          className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center rounded-full text-[#d8c3ad] hover:text-[#ffc174] transition-colors active:scale-90"
-          aria-label="Close notifications"
-        >
-          ✕
-        </button>
-      </div>
-      <div className="w-12 h-1 bg-[#ffc174] rounded-full mt-2" />
-    </div>
-
-    {/* List */}
-    <div className="flex-1 overflow-y-auto overscroll-contain p-2 space-y-2 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-[#f59e0b]/20 [&::-webkit-scrollbar-thumb]:rounded-full">
-      {notifications.length > 0 ? (
-        notifications.map((item, i) => (
-          <button
-            key={item.id ?? i}
-            onClick={() => { Navigate(item.toNavigate); handleNotificationSeen(item._id); }}
-            className="w-full text-left flex gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg border border-transparent transition-all duration-300 active:bg-[#f59e0b]/10 hover:bg-[#f59e0b]/5 hover:border-[#f59e0b]/40 sm:hover:-translate-y-0.5"
-          >
-            {/* Status dot */}
-            {!item.isSeen && (
-              <div className="relative flex-shrink-0 mt-1.5 sm:mt-1">
-                <span
-                  className="block w-2.5 h-2.5 rounded-full"
-                  style={{
-                    background: item.read ? "transparent" : "#f59e0b",
-                    boxShadow: item.read ? "none" : "0 0 8px #f59e0b",
-                  }}
-                />
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start mb-1 gap-0.5 sm:gap-2">
-                <h3 className={`text-sm leading-snug break-words ${item.read ? "font-medium text-[#f4daf7]/70" : "font-bold text-[#f4daf7]"}`}>
-                  {item.notificationTitle}
-                </h3>
-                <span className="text-[10px] tracking-wider text-[#d8c3ad] opacity-60 whitespace-nowrap font-mono">
-                  { new Date(item.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) ?? "Just now"}
-                </span>
-              </div>
-              <p className="text-sm text-[#d8c3ad] leading-relaxed line-clamp-2 sm:truncate">
-                {item.notificationBody}
-              </p>
-            </div>
-          </button>
-        ))
-      ) : (
-        <div className="flex flex-col items-center justify-center py-12 sm:py-16 text-center px-6 sm:px-8">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#f59e0b]/5 border border-[#f59e0b]/10 flex items-center justify-center mb-5 sm:mb-6">
-            <span className="text-[#f59e0b] text-2xl sm:text-3xl opacity-40">🔔</span>
-          </div>
-          <h3 className="text-[#f4daf7] font-semibold text-base sm:text-lg mb-2">Your notifications will appear here</h3>
-          <p className="text-[#d8c3ad] max-w-xs mx-auto text-sm">
-            We'll let you know when something important happens in your elite ecosystem.
-          </p>
-        </div>
-      )}
-    </div>
-
-    {/* Footer */}
-    <div
-      className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#f59e0b]/15 flex justify-between items-center flex-shrink-0"
-      style={{ background: "rgba(23,8,28,0.5)" }}
-    >
-      <button
-        onClick={() => setNotificationOpened(false)}
-        className="min-h-[44px] px-2 text-[#d8c3ad] text-right hover:text-[#ffc174] transition-colors text-[10px] font-medium tracking-[0.15em] font-mono flex items-center gap-1 ml-auto"
-      >
-        close <span className="text-sm">›</span>
-      </button>
-    </div>
-  </div>
-</MyVerticallyCenteredModal>
-
 {/* <MyVerticallyCenteredModal
   isOpen={isWarningOpen}
   onClose={() => setIsWarningOpen(false)}

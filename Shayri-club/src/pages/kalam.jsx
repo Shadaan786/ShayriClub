@@ -911,49 +911,49 @@ const TOUR_STEPS = [
     id: "backdrop",
     title: "Text backdrop",
     text: "Add a soft blur or a solid panel behind your text so it stays readable on busy images.",
-    target: tourEl(`${TP}(3)`),
+    target: tourEl(`${TP}(7)`),
     on: "top",
   },
   {
     id: "scrim",
     title: "Scrim overlay",
     text: "A scrim darkens your background evenly. Slide it up when text is hard to read over a bright image.",
-    target: tourEl(`${TP}(4)`),
+    target: tourEl(`${TP}(8)`),
     on: "top",
   },
   {
     id: "titlefont",
     title: "Title font · عنوان کا خط",
     text: "Scroll through poetry-friendly typefaces and tap one. The preview updates instantly.",
-    target: tourEl(`${TP}(5)`),
+    target: tourEl(`${TP}(9)`),
     on: "top",
   },
   {
     id: "titlecolor",
     title: "Title color · عنوان رنگ",
     text: "Stay on <b>Auto</b>, tap a palette swatch, or use the color thumb to pick any shade.",
-    target: tourEl(`${TP}(6)`),
+    target: tourEl(`${TP}(10)`),
     on: "top",
   },
   {
     id: "contentfont",
     title: "Content font · متن کا خط",
     text: "Pick a typeface for the body of your kalam, including Nastaliq options for Urdu script.",
-    target: tourEl(`${TP}(7)`),
+    target: tourEl(`${TP}(11)`),
     on: "top",
   },
   {
     id: "contentcolor",
     title: "Content color · متن رنگ",
     text: "Color your verses independently from the title for a layered, editorial look.",
-    target: tourEl(`${TP}(8)`),
+    target: tourEl(`${TP}(12)`),
     on: "top",
   },
   {
     id: "sizes",
     title: "Title & content size",
     text: "Switch between Small, Medium and Large for both the title and the content to balance your layout.",
-    target: tourEl(`${TP}(9)`),
+    target: tourEl(`${TP}(13)`),
     on: "top",
   },
   {
@@ -1522,6 +1522,8 @@ const KalamFooter = () => {
   );
 };
 
+const TEXT_STROKE = { regular: "0", medium: "0.015em", bold: "0.035em" };
+
 const Kalam = () => {
   // ── ALL ORIGINAL STATE & LOGIC (untouched) ─────────────────────────────────
   const [type, setType] = useState("");
@@ -1587,7 +1589,11 @@ const Kalam = () => {
       customColor,
       selectedColor,
       bgOpacity,
-      scrim
+      scrim,
+      textAlign,
+      verticalAlign,
+      titleWeight,
+      contentWeight
       
       
 
@@ -1627,6 +1633,10 @@ const Kalam = () => {
       formData.append("selectedColor", selectedColor);
       formData.append("bgOpacity", bgOpacity);
       formData.append("scrim", scrim);
+      formData.append("textAlign", textAlign);
+      formData.append("verticalAlign", verticalAlign);
+      formData.append("titleWeight", titleWeight);
+      formData.append("contentWeight", contentWeight);
 
        axiosInstance
         .post("/api/testing", formData, { withCredentials: true })
@@ -1664,6 +1674,10 @@ const Kalam = () => {
       formData.append("selectedColor", selectedColor);
       formData.append("bgOpacity", bgOpacity);
       formData.append("scrim", scrim);
+      formData.append("textAlign", textAlign);
+      formData.append("verticalAlign", verticalAlign);
+      formData.append("titleWeight", titleWeight);
+      formData.append("contentWeight", contentWeight);
 
        axiosInstance
         .post("/api/testing", formData, { withCredentials: true })
@@ -1704,6 +1718,10 @@ const Kalam = () => {
       formData.append("selectedColor", selectedColor);
       formData.append("bgOpacity", bgOpacity);
       formData.append("scrim", scrim);
+      formData.append("textAlign", textAlign);
+      formData.append("verticalAlign", verticalAlign);
+      formData.append("titleWeight", titleWeight);
+      formData.append("contentWeight", contentWeight);
 
       console.log("formData", formData);
       console.log("file", file);
@@ -1787,6 +1805,10 @@ const Kalam = () => {
   const [showFullPreview, setShowFullPreview] = useState(false);
   const [titleSize, setTitleSize] = useState("md")
   const [contentSize, setContentSize] = useState("md")
+  const [textAlign, setTextAlign] = useState("center");
+  const [verticalAlign, setVerticalAlign] = useState("center");
+  const [titleWeight, setTitleWeight] = useState("regular");
+  const [contentWeight, setContentWeight] = useState("regular");
   const [userId, setUserId] = useState("");
   const [profilePic, setProfilePic] = useState(null);
 
@@ -2396,7 +2418,7 @@ fetchUserNotifications();
           .k-prev-content {
           position: relative; z-index: 2;
           width: 100%; padding: 1.5rem 1.25rem 60px;
-          text-align: center;
+          height: 100%; display: flex; flex-direction: column;
           overflow-wrap: break-word;
           word-break: break-word;
           min-width: 0;
@@ -2679,6 +2701,15 @@ fetchUserNotifications();
         }
         .tp-opt:hover { border-color: rgba(175,169,236,0.4); color: #AFA9EC; }
         .tp-opt.on { background: rgba(83,74,183,0.12); border-color: rgba(175,169,236,0.4); color: #AFA9EC; }
+
+        .tp-icon {
+          width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+          background: transparent; border: none; border-radius: var(--r-md);
+          color: var(--text-sec); cursor: pointer; transition: color 0.12s, background 0.12s;
+        }
+        .tp-icon:hover { color: #AFA9EC; }
+        .tp-icon.on { color: #AFA9EC; background: rgba(83,74,183,0.18); }
+        .tp-icon-svg { width: 18px; height: 18px; }
 
         input[type=range] { flex: 1; height: 2px; cursor: pointer; accent-color: #534AB7; min-width: 0; }
 
@@ -3139,7 +3170,10 @@ fetchUserNotifications();
 
                 {/* Text content */}
                 {(content || title) && (
-                  <div className="k-prev-content" style={previewWrapStyle}>
+                  <div className="k-prev-content" style={{ ...previewWrapStyle, textAlign }}>
+                    <div style={{ width: "100%", flexShrink: 0,
+                      marginTop: verticalAlign === "top" ? 0 : "auto",
+                      marginBottom: verticalAlign === "bottom" ? 0 : "auto" }}>
                     <div
                       className="k-prev-badge"
                       style={{ background: badgeBg, border: `0.5px solid ${badgeBorder}`, color: autoMainColor }}
@@ -3153,6 +3187,7 @@ fetchUserNotifications();
                           color: resolvedTitleColor,
                           fontSize: titleFs,
                           fontFamily: resolvedTitleFamily,
+                          WebkitTextStrokeWidth: TEXT_STROKE[titleWeight],
                         }}
                       >
                         {title}
@@ -3166,6 +3201,7 @@ fetchUserNotifications();
                             color: resolvedContentColor,
                             fontSize: contentFs,
                             fontFamily: resolvedContentFamily,
+                          WebkitTextStrokeWidth: TEXT_STROKE[contentWeight],
                           }}
                         >
                           {previewText}{!showFullPreview && previewIsTruncated ? "…" : ""}
@@ -3181,6 +3217,7 @@ fetchUserNotifications();
                       </div>
                     )}
                     <div className="k-prev-author" style={{ color: subColor }}>— Arif Karimi</div>
+                    </div>
                   </div>
                 )}
               </div>
@@ -3354,6 +3391,56 @@ fetchUserNotifications();
                         ))}
                       </div>
                     </div>
+                    {[
+                      ["Text align", textAlign, setTextAlign, [
+                        ["left", "Align left", "M3 6h18M3 12h12M3 18h15"],
+                        ["center", "Align center", "M3 6h18M6 12h12M4 18h16"],
+                        ["right", "Align right", "M3 6h18M9 12h12M6 18h15"],
+                      ]],
+                      ["Position", verticalAlign, setVerticalAlign, [
+                        ["top", "Align top", "M3 4h18M7 9h10M9 13h6"],
+                        ["center", "Align middle", "M7 8h10M3 12h18M7 16h10"],
+                        ["bottom", "Align bottom", "M9 11h6M7 15h10M3 20h18"],
+                      ]],
+                    ].map(([label, value, setValue, options]) => (
+                      <div className="tp-row" key={label}>
+                        <span className="tp-label">{label}</span>
+                        <div className="tp-toggle-group">
+                          {options.map(([v, name, d]) => (
+                            <button type="button" key={v} className={`tp-icon${value === v ? " on" : ""}`}
+                              title={name} aria-label={name} aria-pressed={value === v} onClick={() => setValue(v)}>
+                              <Ico className="tp-icon-svg"><path d={d} /></Ico>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="tp-row">
+                      <span className="tp-label">Title weight</span>
+                      <div className="tp-toggle-group">
+                        {[["regular", "Regular", 1.2], ["medium", "Medium", 2.4], ["bold", "Bold", 3.6]].map(([v, name, w]) => (
+                          <button type="button" key={v} className={`tp-icon${titleWeight === v ? " on" : ""}`}
+                            title={name} aria-label={name} aria-pressed={titleWeight === v} onClick={() => setTitleWeight(v)}>
+                            <Ico className="tp-icon-svg">
+                              <path strokeWidth={w} d="M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z" />
+                            </Ico>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="tp-row">
+                      <span className="tp-label">Content weight</span>
+                      <div className="tp-toggle-group">
+                        {[["regular", "Regular", 1.2], ["medium", "Medium", 2.4], ["bold", "Bold", 3.6]].map(([v, name, w]) => (
+                          <button type="button" key={v} className={`tp-icon${contentWeight === v ? " on" : ""}`}
+                            title={name} aria-label={name} aria-pressed={contentWeight === v} onClick={() => setContentWeight(v)}>
+                            <Ico className="tp-icon-svg">
+                              <path strokeWidth={w} d="M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z" />
+                            </Ico>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <div className="tp-row">
                       <span className="tp-label">Text backdrop</span>
                       <div className="tp-toggle-group">
@@ -3473,22 +3560,22 @@ fetchUserNotifications();
                       <div className="tc-row">
 
                           <button
-                            className={`tc-auto-btn${titleColorMode === "auto" ? " on" : ""}`}
-                            onClick={() => setTitleColorMode("auto")}
+                            className={`tc-auto-btn${contentColorMode === "auto" ? " on" : ""}`}
+                            onClick={() => setContentColorMode("auto")}
                           >
                             Auto
                           </button>
 
                           <div
                             className="bp-color-thumb"
-                            style={{ background: selectedTitleColor }}
+                            style={{ background: selectedContentColor }}
                           >
                             <input
                               type="color"
-                              value={selectedTitleColor}
+                              value={selectedContentColor}
                               onChange={(e) => {
-                                setSelectedTitleColor(e.target.value);
-                                setTitleColorMode("custom");
+                                setSelectedContentColor(e.target.value);
+                                setContentColorMode("custom");
                               }}
                             />
                           </div>
